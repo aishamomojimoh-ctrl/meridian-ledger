@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings — Meridian Ledger</title>
+    <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <script src="js/theme.js"></script>
+  </head>
+  <body data-page="settings">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar" id="app-topbar"></header>
+
+    <main class="app-main" id="main">
+      <div class="container">
+        <div class="page-head">
+          <div>
+            <h1>Settings</h1>
+            <p>Profile, display preferences, security and team access.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Profile -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="settings-section-title">Profile</h2>
+                <p class="settings-section-desc">Details associated with your account.</p>
+              </div>
+              <span class="badge badge-accent" id="account-type-badge">Individual</span>
+            </div>
+            <div class="card-body">
+              <form id="profile-form" novalidate>
+                <div class="field">
+                  <label class="label" for="profile-name">Full Name</label>
+                  <input class="input" type="text" id="profile-name" name="name" autocomplete="name" />
+                  <p class="field-error" id="profile-name-error" role="alert"></p>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="profile-email">Email Address</label>
+                  <input
+                    class="input"
+                    type="email"
+                    id="profile-email"
+                    name="email"
+                    readonly
+                    aria-describedby="profile-email-hint"
+                  />
+                  <p class="field-hint" id="profile-email-hint">
+                    The registered address cannot be changed here.
+                  </p>
+                </div>
+
+                <div class="field" id="business-name-row" hidden>
+                  <span class="label">Business</span>
+                  <p class="badge" id="business-name-badge" hidden></p>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Preferences -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="settings-section-title">Display Preferences</h2>
+                <p class="settings-section-desc">Currency and colour theme.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="field">
+                <label class="label" for="settings-currency">Currency</label>
+                <select class="select" id="settings-currency"></select>
+                <p class="field-hint">
+                  The default currency is the Nigerian Naira (₦). All figures are restated in the
+                  selected currency.
+                </p>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="field" id="theme-group">
+                <span class="label" id="theme-label">Theme</span>
+                <div role="radiogroup" aria-labelledby="theme-label">
+                  <label class="radio-row">
+                    <input type="radio" name="theme" value="light" />
+                    <span>
+                      <strong>Light</strong>
+                      <span class="text-small text-muted" style="display: block">
+                        White surfaces with dark navy text.
+                      </span>
+                    </span>
+                  </label>
+                  <label class="radio-row">
+                    <input type="radio" name="theme" value="dark" />
+                    <span>
+                      <strong>Dark</strong>
+                      <span class="text-small text-muted" style="display: block">
+                        Dark surfaces for low-light environments.
+                      </span>
+                    </span>
+                  </label>
+                  <label class="radio-row">
+                    <input type="radio" name="theme" value="system" checked />
+                    <span>
+                      <strong>System</strong>
+                      <span class="text-small text-muted" style="display: block">
+                        Follow the operating system preference.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Security -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="settings-section-title">Security</h2>
+                <p class="settings-section-desc">Password and session controls.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="password-form" novalidate>
+                <div class="field">
+                  <label class="label" for="new-password">New Password</label>
+                  <input
+                    class="input"
+                    type="password"
+                    id="new-password"
+                    name="password"
+                    autocomplete="new-password"
+                    placeholder="At least 6 characters"
+                  />
+                  <p class="field-error" id="new-password-error" role="alert"></p>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="confirm-password">Confirm New Password</label>
+                  <input
+                    class="input"
+                    type="password"
+                    id="confirm-password"
+                    name="confirm"
+                    autocomplete="new-password"
+                    placeholder="Repeat the new password"
+                  />
+                  <p class="field-error" id="confirm-password-error" role="alert"></p>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-secondary" type="submit">Update Password</button>
+                </div>
+              </form>
+
+              <div class="divider"></div>
+
+              <div class="inline-actions">
+                <button type="button" class="btn btn-secondary" id="btn-sign-out">
+                  Sign Out
+                </button>
+                <button type="button" class="btn btn-danger" id="btn-leave-business" hidden>
+                  Leave Business
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Team (business accounts only) -->
+          <section class="card span-full" id="team-section" hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="settings-section-title">Team Members</h2>
+                <p class="settings-section-desc">
+                  Roles determine who may record, review and administer business data.
+                </p>
+              </div>
+              <span class="badge" id="team-role-badge"></span>
+            </div>
+
+            <div class="card-body">
+              <div class="table-wrap">
+                <table class="table table-stack">
+                  <thead>
+                    <tr>
+                      <th scope="col">Member</th>
+                      <th scope="col">Role</th>
+                      <th scope="col">Access</th>
+                      <th scope="col" class="num">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="members-body"></tbody>
+                </table>
+              </div>
+
+              <div class="divider"></div>
+
+              <h3 class="settings-section-title">Invite a Team Member</h3>
+              <p class="settings-section-desc" style="margin-bottom: 16px">
+                The invitation is accepted when the invited person signs in with the same email
+                address.
+              </p>
+
+              <form id="invite-form" novalidate>
+                <div class="form-row">
+                  <div class="field">
+                    <label class="label" for="invite-email">Email Address</label>
+                    <input
+                      class="input"
+                      type="email"
+                      id="invite-email"
+                      name="email"
+                      placeholder="name@example.com"
+                    />
+                    <p class="field-error" id="invite-email-error" role="alert"></p>
+                  </div>
+
+                  <div class="field">
+                    <label class="label" for="invite-role">Role</label>
+                    <select class="select" id="invite-role" name="role">
+                      <option value="Manager">Manager</option>
+                      <option value="Staff">Staff</option>
+                      <option value="Viewer" selected>Viewer</option>
+                    </select>
+                    <p class="field-error" id="invite-role-error" role="alert"></p>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Send Invitation</button>
+                </div>
+              </form>
+
+              <div id="invites-wrap" hidden>
+                <div class="divider"></div>
+                <h3 class="settings-section-title">Pending Invitations</h3>
+                <div class="table-wrap" style="margin-top: 12px">
+                  <table class="table table-stack">
+                    <thead>
+                      <tr>
+                        <th scope="col">Invitation</th>
+                        <th scope="col">Role</th>
+                        <th scope="col" class="num">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="invites-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Confirmation modal -->
+    <dialog class="modal" id="confirm-modal" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <h2 class="card-title" id="confirm-title" data-confirm-title>Confirm action</h2>
+        <button
+          type="button"
+          class="icon-btn"
+          data-close-dialog
+          aria-label="Close dialog"
+          title="Close"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p data-confirm-text></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-confirm-cancel>Cancel</button>
+        <button type="button" class="btn btn-danger" data-confirm-accept>Confirm</button>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,128 @@
+rules_version = '2';
+
+// ---------------------------------------------------------------------------
+// Meridian Ledger — Firestore security rules
+//
+// 1. A signed-in user may only read and write their own profile, transactions
+//    and savings goals (users/{uid}).
+// 2. Business records live under businesses/{businessId}. Access requires an
+//    existing member document for the requesting user.
+// 3. Roles:
+//      Owner    — full control, may delete the business and change roles
+//      Manager  — record data, administer the team
+//      Staff    — record data only
+//      Viewer   — read-only access
+// 4. An invitation is readable only by the business managers/owner and by the
+//    email address it was issued to, so an invited person can join the
+//    business on their next sign-in.
+// ---------------------------------------------------------------------------
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberPath(bizId) {
+      return /databases/$(database)/documents/businesses/$(bizId)/members/$(request.auth.uid);
+    }
+
+    function isMember(bizId) {
+      return signedIn() && exists(memberPath(bizId));
+    }
+
+    function roleOf(bizId) {
+      return isMember(bizId) ? get(memberPath(bizId)).data.role : '';
+    }
+
+    function isOwner(bizId) {
+      return roleOf(bizId) == 'Owner';
+    }
+
+    function isManagerOrAbove(bizId) {
+      return roleOf(bizId) in ['Owner', 'Manager'];
+    }
+
+    function canRecord(bizId) {
+      return roleOf(bizId) in ['Owner', 'Manager', 'Staff'];
+    }
+
+    // -----------------------------------------------------------------------
+    // Individual accounts — profile, transactions and goals
+    // -----------------------------------------------------------------------
+    match /users/{userId} {
+      allow create: if signedIn() && request.auth.uid == userId;
+      allow read, update: if signedIn() && request.auth.uid == userId;
+      allow delete: if false;
+
+      match /transactions/{recordId} {
+        allow read, create, update, delete: if signedIn() && request.auth.uid == userId;
+      }
+
+      match /goals/{goalId} {
+        allow read, create, update, delete: if signedIn() && request.auth.uid == userId;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Business accounts
+    // -----------------------------------------------------------------------
+    match /businesses/{bizId} {
+      allow read: if isMember(bizId);
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isManagerOrAbove(bizId);
+      allow delete: if isOwner(bizId);
+
+      match /members/{memberId} {
+        allow read: if isMember(bizId);
+
+        // Self-registration is permitted only while a written invitation for
+        // this email address exists for this business.
+        allow create: if signedIn() &&
+          (
+            (request.auth.uid == memberId &&
+              exists(/databases/$(database)/documents/businesses/$(bizId)/invites/$(request.auth.token.email)) &&
+              request.resource.data.role in ['Manager', 'Staff', 'Viewer']) ||
+            isManagerOrAbove(bizId)
+          );
+
+        // Managers may assign any role except Owner; only the owner may
+        // promote a member to Owner.
+        allow update: if isOwner(bizId) ||
+          (isManagerOrAbove(bizId) && request.resource.data.role in ['Manager', 'Staff', 'Viewer']);
+
+        // Members may remove themselves; managers may remove others.
+        allow delete: if signedIn() &&
+          (request.auth.uid == memberId || isManagerOrAbove(bizId));
+      }
+
+      match /invites/{inviteId} {
+        allow read: if isManagerOrAbove(bizId) ||
+          (signedIn() && request.auth.token.email == resource.data.email);
+
+        allow create, update: if isManagerOrAbove(bizId) &&
+          request.resource.data.role in ['Manager', 'Staff', 'Viewer'];
+
+        allow delete: if isManagerOrAbove(bizId) ||
+          (signedIn() && request.auth.token.email == resource.data.email);
+      }
+
+      match /transactions/{recordId} {
+        allow read: if isMember(bizId);
+        allow create, update: if canRecord(bizId);
+        allow delete: if isManagerOrAbove(bizId);
+      }
+
+      match /goals/{goalId} {
+        allow read: if isMember(bizId);
+        allow create, update: if canRecord(bizId);
+        allow delete: if isManagerOrAbove(bizId);
+      }
+    }
+
+    // Deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

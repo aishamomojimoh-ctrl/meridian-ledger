@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Transactions — Meridian Ledger</title>
+    <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <script src="js/theme.js"></script>
+  </head>
+  <body data-page="transactions">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar" id="app-topbar"></header>
+
+    <main class="app-main" id="main">
+      <div class="container">
+        <div class="page-head">
+          <div>
+            <h1>Transactions</h1>
+            <p>Income and expenditure records, with the purpose of each payment.</p>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-primary" id="btn-add-transaction">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              New Record
+            </button>
+          </div>
+        </div>
+
+        <!-- Search and filters -->
+        <div class="card card-pad" id="transactions-filters" style="margin-bottom: 16px" hidden>
+          <div class="filter-bar">
+            <div class="field field-wide">
+              <label class="label" for="tx-search">Search</label>
+              <div class="search-field">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="6.5"></circle>
+                  <path d="m16 16 4.5 4.5"></path>
+                </svg>
+                <input
+                  class="input"
+                  type="search"
+                  id="tx-search"
+                  placeholder="Search notes, categories or names"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="filter-type">Type</label>
+              <select class="select" id="filter-type">
+                <option value="">All types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expenditure</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="label" for="filter-category">Category</label>
+              <select class="select" id="filter-category">
+                <option value="">All categories</option>
+              </select>
+            </div>
+
+            <div class="field" id="filter-status-field" hidden>
+              <label class="label" for="filter-status">Payment Status</label>
+              <select class="select" id="filter-status">
+                <option value="">All statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+                <option value="Overdue">Overdue</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="label" for="filter-from">From</label>
+              <input class="input" type="date" id="filter-from" />
+            </div>
+
+            <div class="field">
+              <label class="label" for="filter-to">To</label>
+              <input class="input" type="date" id="filter-to" />
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="filter-reset">Reset</button>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="card" id="transactions-empty" hidden>
+          <div class="empty-state">
+            <svg
+              viewBox="0 0 240 160"
+              role="img"
+              aria-label="Illustration of a ledger page awaiting its first transaction"
+            >
+              <rect
+                x="0.5"
+                y="0.5"
+                width="239"
+                height="159"
+                rx="12"
+                fill="var(--surface-alt)"
+                stroke="var(--border)"
+              ></rect>
+              <rect
+                x="56"
+                y="28"
+                width="128"
+                height="104"
+                rx="8"
+                fill="var(--surface)"
+                stroke="var(--border-strong)"
+              ></rect>
+              <rect x="72" y="48" width="60" height="7" rx="3.5" fill="var(--border-strong)"></rect>
+              <line
+                x1="72"
+                y1="70.5"
+                x2="168"
+                y2="70.5"
+                stroke="var(--border)"
+                stroke-width="1"
+              ></line>
+              <rect x="72" y="82" width="72" height="6" rx="3" fill="var(--border)"></rect>
+              <rect x="72" y="98" width="56" height="6" rx="3" fill="var(--border)"></rect>
+              <rect x="72" y="114" width="68" height="6" rx="3" fill="var(--border)"></rect>
+              <circle
+                cx="172"
+                cy="110"
+                r="22"
+                fill="var(--surface)"
+                stroke="var(--accent)"
+                stroke-width="3"
+              ></circle>
+              <path
+                d="m188 126 14 14"
+                stroke="var(--accent)"
+                stroke-width="4"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+            <p class="empty-title">No transactions recorded</p>
+            <p class="empty-text">
+              Add your first income or expenditure record. Each entry records the type, amount,
+              category, date and purpose of the payment.
+            </p>
+            <button type="button" class="btn btn-primary" id="empty-add-record">
+              New Record
+            </button>
+          </div>
+        </div>
+
+        <!-- Records table -->
+        <div class="card" id="transactions-table-wrap" hidden>
+          <div class="table-wrap">
+            <table class="table table-stack">
+              <thead id="tx-head"></thead>
+              <tbody id="tx-body"></tbody>
+            </table>
+          </div>
+          <p class="table-meta" id="tx-count">Showing 0 of 0 records</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Record modal -->
+    <dialog class="modal" id="transaction-modal" aria-labelledby="transaction-modal-title">
+      <div class="modal-header">
+        <h2 class="card-title" id="transaction-modal-title">New Record</h2>
+        <button
+          type="button"
+          class="icon-btn"
+          data-close-dialog
+          aria-label="Close dialog"
+          title="Close"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="transaction-form" novalidate>
+        <div class="modal-body">
+          <div class="field">
+            <span class="label" id="tx-type-label">Transaction Type</span>
+            <div class="choice-group" role="radiogroup" aria-labelledby="tx-type-label">
+              <label class="choice">
+                <input type="radio" name="type" value="income" />
+                <span class="choice-body">
+                  <span class="choice-title">Income</span>
+                  <span class="choice-desc">Funds received</span>
+                </span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="type" value="expense" checked />
+                <span class="choice-body">
+                  <span class="choice-title">Expenditure</span>
+                  <span class="choice-desc">Funds paid out</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top: 16px">
+            <div class="field">
+              <label class="label" for="tx-amount">Amount</label>
+              <input
+                class="input"
+                type="text"
+                id="tx-amount"
+                name="amount"
+                inputmode="decimal"
+                placeholder="0.00"
+              />
+              <p class="field-error" id="tx-amount-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label class="label" for="tx-date">Date</label>
+              <input class="input" type="date" id="tx-date" name="date" />
+              <p class="field-error" id="tx-date-error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="tx-category">Category</label>
+            <select class="select" id="tx-category" name="category"></select>
+            <p class="field-error" id="tx-category-error" role="alert"></p>
+          </div>
+
+          <div class="field" id="tx-party-field" hidden>
+            <label class="label" for="tx-party">Customer or Supplier</label>
+            <input
+              class="input"
+              type="text"
+              id="tx-party"
+              name="partyName"
+              placeholder="Name of the customer or supplier"
+            />
+            <p class="field-error" id="tx-party-error" role="alert"></p>
+          </div>
+
+          <div class="field" id="tx-status-field" hidden>
+            <label class="label" for="tx-status">Payment Status</label>
+            <select class="select" id="tx-status" name="paymentStatus">
+              <option value="Paid">Paid</option>
+              <option value="Pending">Pending</option>
+              <option value="Overdue">Overdue</option>
+            </select>
+            <p class="field-error" id="tx-status-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="tx-note">Note</label>
+            <textarea
+              class="textarea"
+              id="tx-note"
+              name="note"
+              placeholder="What the money was used for"
+            ></textarea>
+            <p class="field-error" id="tx-note-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="transaction-submit">Add Record</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmation modal -->
+    <dialog class="modal" id="confirm-modal" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <h2 class="card-title" id="confirm-title" data-confirm-title>Confirm action</h2>
+        <button
+          type="button"
+          class="icon-btn"
+          data-close-dialog
+          aria-label="Close dialog"
+          title="Close"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p data-confirm-text></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-confirm-cancel>Cancel</button>
+        <button type="button" class="btn btn-danger" data-confirm-accept>Confirm</button>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/transactions.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

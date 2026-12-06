@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign In or Create an Account — Meridian Ledger</title>
+    <meta
+      name="description"
+      content="Sign in to Meridian Ledger or create an individual or business account."
+    />
+    <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <script src="js/theme.js"></script>
+  </head>
+  <body data-page="auth">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container topbar-inner">
+        <a class="brand" href="index.html">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="7" fill="var(--accent)"></rect>
+            <path
+              d="M9 22.5V15M16 22.5V10.5M23 22.5V17.5"
+              stroke="var(--accent-contrast)"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M7.5 8.5h17"
+              stroke="var(--accent-contrast)"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              opacity="0.55"
+            ></path>
+          </svg>
+          <span>Meridian Ledger</span>
+        </a>
+
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
+          <a href="index.html">Home</a>
+          <a href="index.html#individuals">For Individuals</a>
+          <a href="index.html#businesses">For Businesses</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="theme-toggle"
+            data-action="toggle-theme"
+            aria-label="Switch colour theme"
+            title="Switch colour theme"
+          >
+            <svg
+              class="icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"
+              ></path>
+            </svg>
+            <svg
+              class="icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2Z"></path>
+            </svg>
+          </button>
+          <a class="btn btn-secondary btn-sm" href="index.html">Back to Home</a>
+          <button
+            type="button"
+            class="nav-toggle"
+            data-action="toggle-site-nav"
+            aria-expanded="false"
+            aria-controls="site-nav"
+            aria-label="Open navigation menu"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="auth-shell">
+        <!-- ==============================================================
+             Authentication form
+             ============================================================== -->
+        <div class="auth-panel">
+          <div class="auth-card">
+            <h1 id="auth-title">Sign in to your account</h1>
+            <p class="auth-intro" id="auth-intro">
+              Enter your credentials to access your financial records.
+            </p>
+
+            <div class="notice" id="config-notice" hidden>
+              <span>
+                Firebase is not configured. Add your project credentials in
+                <code>js/firebase-config.js</code> before signing in.
+              </span>
+            </div>
+
+            <div class="auth-tabs" role="group" aria-label="Authentication mode">
+              <button
+                type="button"
+                class="auth-tab is-active"
+                data-mode="signin"
+                aria-pressed="true"
+              >
+                Sign In
+              </button>
+              <button type="button" class="auth-tab" data-mode="signup" aria-pressed="false">
+                Create Account
+              </button>
+            </div>
+
+            <div class="notice notice-error" id="form-error" hidden role="alert">
+              <span data-form-error-text></span>
+            </div>
+
+            <!-- Sign in -->
+            <form id="signin-form" novalidate>
+              <div class="field">
+                <label class="label" for="signin-email">Email Address</label>
+                <input
+                  class="input"
+                  type="email"
+                  id="signin-email"
+                  name="email"
+                  autocomplete="email"
+                  placeholder="name@example.com"
+                />
+                <p class="field-error" id="signin-email-error" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="label" for="signin-password">Password</label>
+                <input
+                  class="input"
+                  type="password"
+                  id="signin-password"
+                  name="password"
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                />
+                <p class="field-error" id="signin-password-error" role="alert"></p>
+              </div>
+
+              <div class="auth-meta">
+                <span class="text-small text-muted">Your records remain private to your account.</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="forgot-link">
+                  Forgot password?
+                </button>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary btn-block" type="submit">Sign In</button>
+              </div>
+            </form>
+
+            <!-- Create account -->
+            <form id="signup-form" hidden novalidate>
+              <div class="field">
+                <span class="label" id="account-type-label">Account Type</span>
+                <div
+                  class="choice-group"
+                  id="account-type-group"
+                  role="radiogroup"
+                  aria-labelledby="account-type-label"
+                >
+                  <label class="choice">
+                    <input type="radio" name="accountType" value="individual" checked />
+                    <span class="choice-body">
+                      <span class="choice-title">Individual</span>
+                      <span class="choice-desc">
+                        Personal income, expenditure, savings and savings rate.
+                      </span>
+                    </span>
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="accountType" value="business" />
+                    <span class="choice-body">
+                      <span class="choice-title">Business</span>
+                      <span class="choice-desc">
+                        Revenue, expenditure, net profit, margin and team access.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="signup-name">Full Name</label>
+                <input
+                  class="input"
+                  type="text"
+                  id="signup-name"
+                  name="name"
+                  autocomplete="name"
+                  placeholder="Your full name"
+                />
+                <p class="field-error" id="signup-name-error" role="alert"></p>
+              </div>
+
+              <div class="field" id="business-name-field" hidden>
+                <label class="label" for="business-name">Business Name</label>
+                <input
+                  class="input"
+                  type="text"
+                  id="business-name"
+                  name="businessName"
+                  placeholder="Registered business or organisation name"
+                />
+                <p class="field-error" id="business-name-error" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="label" for="signup-email">Email Address</label>
+                <input
+                  class="input"
+                  type="email"
+                  id="signup-email"
+                  name="email"
+                  autocomplete="email"
+                  placeholder="name@example.com"
+                />
+                <p class="field-error" id="signup-email-error" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="label" for="signup-password">Password</label>
+                <input
+                  class="input"
+                  type="password"
+                  id="signup-password"
+                  name="password"
+                  autocomplete="new-password"
+                  placeholder="At least 6 characters"
+                />
+                <p class="field-hint">Minimum of six characters.</p>
+                <p class="field-error" id="signup-password-error" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="label" for="signup-confirm">Confirm Password</label>
+                <input
+                  class="input"
+                  type="password"
+                  id="signup-confirm"
+                  name="confirm"
+                  autocomplete="new-password"
+                  placeholder="Repeat your password"
+                />
+                <p class="field-error" id="signup-confirm-error" role="alert"></p>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary btn-block" type="submit">Create Account</button>
+              </div>
+            </form>
+
+            <!-- Password recovery -->
+            <div id="reset-panel" hidden>
+              <form id="reset-form" novalidate>
+                <div class="field">
+                  <label class="label" for="reset-email">Email Address</label>
+                  <input
+                    class="input"
+                    type="email"
+                    id="reset-email"
+                    name="email"
+                    autocomplete="email"
+                    placeholder="name@example.com"
+                  />
+                  <p class="field-error" id="reset-email-error" role="alert"></p>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary btn-block" type="submit">
+                    Send Reset Instructions
+                  </button>
+                </div>
+                <div class="form-actions" style="margin-top: 10px">
+                  <button class="btn btn-secondary btn-block" type="button" id="back-to-signin">
+                    Back to Sign In
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <p class="auth-footnote">
+              An account holds one account type. Business owners may invite team members from
+              Settings after registration.
+            </p>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+             Illustration
+             ============================================================== -->
+        <div class="auth-art">
+          <div class="auth-art-inner">
+            <svg
+              viewBox="0 0 480 400"
+              role="img"
+              aria-label="Illustration of an expenditure record transferring into a savings balance"
+            >
+              <rect
+                x="0.5"
+                y="0.5"
+                width="479"
+                height="399"
+                rx="16"
+                fill="var(--surface)"
+                stroke="var(--border)"
+              ></rect>
+
+              <!-- Expenditure record -->
+              <rect
+                x="32"
+                y="32"
+                width="416"
+                height="156"
+                rx="12"
+                fill="var(--surface-alt)"
+                stroke="var(--border)"
+              ></rect>
+              <rect x="56" y="56" width="104" height="10" rx="5" fill="var(--border-strong)"></rect>
+
+              <rect x="56" y="92" width="120" height="8" rx="4" fill="var(--border)"></rect>
+              <rect x="368" y="92" width="56" height="8" rx="4" fill="var(--chart-3)"></rect>
+
+              <rect x="56" y="124" width="96" height="8" rx="4" fill="var(--border)"></rect>
+              <rect x="384" y="124" width="40" height="8" rx="4" fill="var(--chart-3)"></rect>
+
+              <rect x="56" y="156" width="136" height="8" rx="4" fill="var(--border)"></rect>
+              <rect x="352" y="156" width="72" height="8" rx="4" fill="var(--accent)"></rect>
+
+              <!-- Transfer arrow -->
+              <path
+                d="M240 204v34"
+                stroke="var(--accent)"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              ></path>
+              <path
+                d="m231 230 9 10 9-10"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+
+              <!-- Savings balance -->
+              <rect
+                x="32"
+                y="256"
+                width="416"
+                height="112"
+                rx="12"
+                fill="var(--surface-alt)"
+                stroke="var(--border)"
+              ></rect>
+              <circle cx="88" cy="312" r="30" fill="none" stroke="var(--border)" stroke-width="8"></circle>
+              <circle
+                cx="88"
+                cy="312"
+                r="30"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="8"
+                stroke-linecap="round"
+                stroke-dasharray="126 189"
+                transform="rotate(-90 88 312)"
+              ></circle>
+              <rect x="140" y="288" width="132" height="10" rx="5" fill="var(--border-strong)"></rect>
+              <rect
+                x="140"
+                y="314"
+                width="264"
+                height="12"
+                rx="6"
+                fill="var(--surface-sunken)"
+              ></rect>
+              <rect x="140" y="314" width="172" height="12" rx="6" fill="var(--accent)"></rect>
+              <rect x="140" y="342" width="96" height="8" rx="4" fill="var(--border)"></rect>
+            </svg>
+            <p class="auth-art-caption">
+              Every entry records the type, amount, category, date and purpose of the payment, so
+              the ledger remains auditable.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/auth.js"></script>
+  </body>
+</html>

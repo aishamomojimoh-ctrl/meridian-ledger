@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Meridian Ledger">
+  <rect width="32" height="32" rx="7" fill="#2e5f8a" />
+  <path d="M9 22.5V15M16 22.5V10.5M23 22.5V17.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+  <path d="M7.5 8.5h17" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+</svg>

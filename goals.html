@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Savings Goals — Meridian Ledger</title>
+    <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <script src="js/theme.js"></script>
+  </head>
+  <body data-page="goals">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar" id="app-topbar"></header>
+
+    <main class="app-main" id="main">
+      <div class="container">
+        <div class="page-head">
+          <div>
+            <h1>Savings Goals</h1>
+            <p>Set a target amount and record contributions against it.</p>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-primary" id="btn-add-goal">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              New Goal
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="card" id="goals-empty" hidden>
+          <div class="empty-state">
+            <svg
+              viewBox="0 0 240 160"
+              role="img"
+              aria-label="Illustration of an empty savings goal target"
+            >
+              <rect
+                x="0.5"
+                y="0.5"
+                width="239"
+                height="159"
+                rx="12"
+                fill="var(--surface-alt)"
+                stroke="var(--border)"
+              ></rect>
+              <circle
+                cx="120"
+                cy="76"
+                r="44"
+                fill="none"
+                stroke="var(--border-strong)"
+                stroke-width="8"
+              ></circle>
+              <circle
+                cx="120"
+                cy="76"
+                r="28"
+                fill="none"
+                stroke="var(--chart-3)"
+                stroke-width="8"
+              ></circle>
+              <circle cx="120" cy="76" r="12" fill="var(--accent)"></circle>
+              <rect
+                x="72"
+                y="132"
+                width="96"
+                height="10"
+                rx="5"
+                fill="var(--surface-sunken)"
+              ></rect>
+              <rect x="72" y="132" width="34" height="10" rx="5" fill="var(--accent)"></rect>
+            </svg>
+            <p class="empty-title">No savings goals defined</p>
+            <p class="empty-text">
+              Create a goal with a target amount to begin tracking progress toward it.
+            </p>
+            <button type="button" class="btn btn-primary" id="empty-add-goal">New Goal</button>
+          </div>
+        </div>
+
+        <!-- Goal cards -->
+        <div class="goal-grid" id="goal-list" hidden></div>
+      </div>
+    </main>
+
+    <!-- Goal modal -->
+    <dialog class="modal" id="goal-modal" aria-labelledby="goal-modal-title">
+      <div class="modal-header">
+        <h2 class="card-title" id="goal-modal-title">New Savings Goal</h2>
+        <button
+          type="button"
+          class="icon-btn"
+          data-close-dialog
+          aria-label="Close dialog"
+          title="Close"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="goal-form" novalidate>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label" for="goal-name">Goal Name</label>
+            <input
+              class="input"
+              type="text"
+              id="goal-name"
+              name="name"
+              placeholder="For example, Emergency Reserve"
+            />
+            <p class="field-error" id="goal-name-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="goal-target">Target Amount</label>
+            <input
+              class="input"
+              type="text"
+              id="goal-target"
+              name="target"
+              inputmode="decimal"
+              placeholder="0.00"
+            />
+            <p class="field-error" id="goal-target-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="goal-deadline">
+              Target Date <span class="label-optional">(optional)</span>
+            </label>
+            <input class="input" type="date" id="goal-deadline" name="deadline" />
+            <p class="field-error" id="goal-deadline-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="goal-submit">Create Goal</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Contribution modal -->
+    <dialog class="modal" id="contribute-modal" aria-labelledby="contribute-title">
+      <div class="modal-header">
+        <h2 class="card-title" id="contribute-title">Record Contribution</h2>
+        <button
+          type="button"
+          class="icon-btn"
+          data-close-dialog
+          aria-label="Close dialog"
+          title="Close"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="contribute-form" novalidate>
+        <div class="modal-body">
+          <p class="cell-primary" id="contribute-goal-name">Goal</p>
+          <p class="cell-secondary" id="contribute-current"></p>
+          <hr class="divider" />
+
+          <div class="field">
+            <label class="label" for="contribute-amount">Contribution Amount</label>
+            <input
+              class="input"
+              type="text"
+              id="contribute-amount"
+              name="amount"
+              inputmode="decimal"
+              placeholder="0.00"
+            />
+            <p class="field-error" id="contribute-amount-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="contribute-submit">
+            Record Contribution
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmation modal -->
+    <dialog class="modal" id="confirm-modal" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <h2 class="card-title" id="confirm-title" data-confirm-title>Confirm action</h2>
+        <button
+          type="button"
+          class="icon-btn"
+          data-close-dialog
+          aria-label="Close dialog"
+          title="Close"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p data-confirm-text></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-confirm-cancel>Cancel</button>
+        <button type="button" class="btn btn-danger" data-confirm-accept>Confirm</button>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/goals.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
