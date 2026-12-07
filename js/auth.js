@@ -271,6 +271,12 @@
       });
     });
 
+    /* Deep links such as auth.html?mode=signup open the matching tab. */
+    var requestedMode = new URLSearchParams(window.location.search).get("mode");
+    if (requestedMode === "signup" || requestedMode === "signin") {
+      setMode(requestedMode);
+    }
+
     u.qsa('input[name="accountType"]').forEach(function (radio) {
       radio.addEventListener("change", function () {
         if (radio.checked) setAccountType(radio.value);

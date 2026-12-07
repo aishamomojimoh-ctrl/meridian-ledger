@@ -95,6 +95,21 @@ window.ML = window.ML || {};
     registry = [];
   }
 
+  /** Destroy only the chart drawn on a specific canvas. */
+  function destroy(canvasId) {
+    registry = registry.filter(function (chart) {
+      if (chart.canvas && chart.canvas.id === canvasId) {
+        try {
+          chart.destroy();
+        } catch (err) {
+          /* Already detached — nothing further to do. */
+        }
+        return false;
+      }
+      return true;
+    });
+  }
+
   function markEmpty(canvas, isEmpty) {
     var frame = canvas.closest ? canvas.closest(".chart-frame") : null;
     if (!frame) return;
@@ -255,11 +270,147 @@ window.ML = window.ML || {};
     return chart;
   }
 
+  /**
+   * Horizontal bar chart — categories ranked from largest to smallest.
+   * Bars carry the same palette as the share view so the two forms read
+   * as one chart seen from different angles.
+   */
+  function hbar(canvasId, labels, values, options) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas || typeof Chart === "undefined") return null;
+    var opts = options || {};
+    markEmpty(canvas, !values.length);
+    if (!values.length) return null;
+
+    var tick = cssVar("--text-muted");
+    var font = { family: "Inter, sans-serif", size: 11 };
+    var chart = new Chart(canvas, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: opts.label || "Expenditure",
+            data: values,
+            backgroundColor: opts.colors || opts.color || cssVar("--accent"),
+            borderRadius: 3,
+            maxBarThickness: 22,
+          },
+        ],
+      },
+      options: Object.assign(commonOptions(), {
+        indexAxis: "y",
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: cssVar("--border") },
+            ticks: {
+              color: tick,
+              font: font,
+              callback: function (value) {
+                return opts.formatMoney ? opts.formatMoney(value) : value;
+              },
+            },
+            border: { display: false },
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: tick, font: font },
+            border: { color: cssVar("--border") },
+          },
+        },
+        plugins: Object.assign(commonOptions().plugins, {
+          legend: { display: false },
+          tooltip: Object.assign(commonOptions().plugins.tooltip, {
+            callbacks: {
+              label: function (context) {
+                return " " + opts.formatMoney(context.parsed.x);
+              },
+            },
+          }),
+        }),
+      }),
+    });
+    registry.push(chart);
+    return chart;
+  }
+
+  /**
+   * Stacked bar chart — category composition across a period.
+   * @param {Array<{label: string, data: number[], color?: string}>} series
+   */
+  function stackedBar(canvasId, labels, series, options) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas || typeof Chart === "undefined") return null;
+    var opts = options || {};
+    var hasData = series.some(function (s) {
+      return s.data.some(function (v) {
+        return v !== 0;
+      });
+    });
+    markEmpty(canvas, !hasData);
+    if (!hasData) return null;
+
+    var colors = palette(series.length);
+    var chart = new Chart(canvas, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: series.map(function (s, index) {
+          return {
+            label: s.label,
+            data: s.data,
+            backgroundColor: s.color || colors[index],
+            borderRadius: 2,
+            maxBarThickness: 30,
+          };
+        }),
+      },
+      options: Object.assign(commonOptions(), {
+        scales: {
+          x: {
+            stacked: true,
+            grid: { display: false },
+            ticks: { color: cssVar("--text-muted"), font: { family: "Inter, sans-serif", size: 11 } },
+            border: { color: cssVar("--border") },
+          },
+          y: {
+            stacked: true,
+            beginAtZero: true,
+            grid: { color: cssVar("--border") },
+            ticks: {
+              color: cssVar("--text-muted"),
+              font: { family: "Inter, sans-serif", size: 11 },
+              callback: function (value) {
+                return opts.formatMoney ? opts.formatMoney(value) : value;
+              },
+            },
+            border: { display: false },
+          },
+        },
+        plugins: Object.assign(commonOptions().plugins, {
+          tooltip: Object.assign(commonOptions().plugins.tooltip, {
+            callbacks: {
+              label: function (context) {
+                return " " + context.dataset.label + ": " + opts.formatMoney(context.parsed.y);
+              },
+            },
+          }),
+        }),
+      }),
+    });
+    registry.push(chart);
+    return chart;
+  }
+
   ML.charts = {
     palette: palette,
     destroyAll: destroyAll,
+    destroy: destroy,
     doughnut: doughnut,
     groupedBar: groupedBar,
     line: line,
+    hbar: hbar,
+    stackedBar: stackedBar,
   };
 })(window.ML);

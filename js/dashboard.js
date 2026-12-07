@@ -19,6 +19,28 @@ window.ML = window.ML || {};
     isBusiness: false,
     loaded: false,
     briefing: null,
+    expenseView: "share",
+  };
+
+  /* The four forms the expenditure chart can take, with the wording each
+     one carries in the card header and to assistive technology. */
+  var EXPENSE_VIEWS = {
+    share: {
+      subtitle: "Distribution of spending in the selected month",
+      aria: "Doughnut chart showing expenditure by category",
+    },
+    ranked: {
+      subtitle: "Categories ordered from largest to smallest",
+      aria: "Horizontal bar chart ranking expenditure categories by amount",
+    },
+    daily: {
+      subtitle: "Day-by-day expenditure across the selected month",
+      aria: "Line chart showing daily expenditure through the selected month",
+    },
+    composition: {
+      subtitle: "Category mix across the last six months",
+      aria: "Stacked bar chart showing expenditure categories across six months",
+    },
   };
 
   var LABELS = {
@@ -155,15 +177,131 @@ window.ML = window.ML || {};
     return keys;
   }
 
+  /** Days in a YYYY-MM month key. */
+  function daysInMonth(key) {
+    var parts = key.split("-");
+    return new Date(Number(parts[0]), Number(parts[1]), 0).getDate();
+  }
+
+  /**
+   * Category series for the composition view: the four largest categories
+   * across the six-month window, with everything else gathered into an
+   * "Other" series so the stack stays readable.
+   * @param {string[]} windowKeys six month keys, oldest first
+   */
+  function compositionSeries(windowKeys) {
+    var perMonth = {};
+    windowKeys.forEach(function (key) {
+      perMonth[key] = {};
+    });
+
+    state.transactions.forEach(function (row) {
+      if (row.type !== "expense") return;
+      var key = u.monthKey(row.date);
+      if (!perMonth[key]) return;
+      var category = row.category || "Other";
+      perMonth[key][category] = (perMonth[key][category] || 0) + row.amount;
+    });
+
+    var totals = {};
+    windowKeys.forEach(function (key) {
+      Object.keys(perMonth[key]).forEach(function (category) {
+        totals[category] = (totals[category] || 0) + perMonth[key][category];
+      });
+    });
+
+    var ranked = Object.keys(totals).sort(function (a, b) {
+      return totals[b] - totals[a];
+    });
+
+    var named = ranked.slice(0, 4).filter(function (category) {
+      return category !== "Other";
+    });
+    var needsBucket = ranked.length > 4 || ranked.indexOf("Other") !== -1;
+    var categories = named.concat(needsBucket ? ["Other"] : []);
+
+    var colors = ML.charts.palette(categories.length);
+    return categories.map(function (category, index) {
+      return {
+        label: category,
+        color: colors[index],
+        data: windowKeys.map(function (key) {
+          if (category !== "Other") return perMonth[key][category] || 0;
+          return Object.keys(perMonth[key]).reduce(function (sum, name) {
+            return named.indexOf(name) === -1 ? sum + perMonth[key][name] : sum;
+          }, 0);
+        }),
+      };
+    });
+  }
+
+  /**
+   * Draw the expenditure chart in the form currently selected. The header
+   * subtitle and the canvas description follow the view so the card always
+   * says exactly what it is showing.
+   */
+  function renderExpenseChart() {
+    var view = EXPENSE_VIEWS[state.expenseView] ? state.expenseView : "share";
+    var meta = EXPENSE_VIEWS[view];
+
+    var subtitle = document.getElementById("expense-view-subtitle");
+    if (subtitle) subtitle.textContent = meta.subtitle;
+
+    var canvas = document.getElementById("chart-category");
+    if (canvas) canvas.setAttribute("aria-label", meta.aria);
+
+    var monthRows = state.transactions.filter(inMonth);
+
+    /* Share and ranked read the same monthly totals from two angles and
+       keep the same palette, so switching between them feels continuous. */
+    if (view === "share" || view === "ranked") {
+      var breakdown = categoryBreakdown(monthRows);
+      if (view === "share") {
+        ML.charts.doughnut("chart-category", breakdown.labels, breakdown.values, {
+          formatMoney: money,
+        });
+      } else {
+        ML.charts.hbar("chart-category", breakdown.labels, breakdown.values, {
+          formatMoney: money,
+          colors: ML.charts.palette(breakdown.values.length || 1),
+        });
+      }
+      return;
+    }
+
+    if (view === "daily") {
+      var days = daysInMonth(state.month);
+      var daily = [];
+      for (var i = 0; i < days; i++) daily.push(0);
+      monthRows.forEach(function (row) {
+        if (row.type !== "expense") return;
+        var day = Number(String(row.date).slice(8, 10));
+        if (day >= 1 && day <= days) daily[day - 1] += row.amount;
+      });
+      ML.charts.line(
+        "chart-category",
+        daily.map(function (_, index) {
+          return String(index + 1);
+        }),
+        daily,
+        { label: "Expenditure", formatMoney: money }
+      );
+      return;
+    }
+
+    var windowKeys = sixMonthWindow();
+    ML.charts.stackedBar(
+      "chart-category",
+      windowKeys.map(shortMonth),
+      compositionSeries(windowKeys),
+      { formatMoney: money }
+    );
+  }
+
   function renderCharts() {
     ML.charts.destroyAll();
 
-    var monthRows = state.transactions.filter(inMonth);
-    var breakdown = categoryBreakdown(monthRows);
-
-    ML.charts.doughnut("chart-category", breakdown.labels, breakdown.values, {
-      formatMoney: money,
-    });
+    renderExpenseChart();
 
     var windowKeys = sixMonthWindow();
     var labels = windowKeys.map(shortMonth);
@@ -317,6 +455,25 @@ window.ML = window.ML || {};
           });
       });
     }
+
+    /* Expenditure analysis: redraw only the analysis chart when the form
+       changes, leaving the other two charts untouched. */
+    u.qsa(".segmented .segment").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var view = button.getAttribute("data-view");
+        if (!view || view === state.expenseView || !EXPENSE_VIEWS[view]) return;
+        state.expenseView = view;
+
+        u.qsa(".segmented .segment").forEach(function (other) {
+          var active = other.getAttribute("data-view") === view;
+          other.classList.toggle("is-active", active);
+          other.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        ML.charts.destroy("chart-category");
+        renderExpenseChart();
+      });
+    });
 
     ML.theme.onChange(function () {
       render();

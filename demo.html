@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f6f9" />
+    <title>Demo Dashboard — Meridian Ledger</title>
+    <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <script src="js/theme.js"></script>
+  </head>
+  <body data-page="dashboard">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar" id="app-topbar"></header>
+
+    <main class="app-main" id="main">
+      <div class="container">
+        <!-- Demonstration notice: this page runs on sample records -->
+        <div class="demo-banner" role="note">
+          <div class="demo-banner-text">
+            <strong>Demonstration dashboard</strong>
+            <p>
+              These figures are sample records, prepared in your browser so you can explore the
+              month selector, the expenditure views and the briefing before signing up. No account
+              is needed to look around.
+            </p>
+          </div>
+          <div class="demo-banner-actions">
+            <a class="btn btn-primary" href="auth.html?mode=signup">Create an Account</a>
+            <a class="btn btn-secondary" href="auth.html">Log In</a>
+          </div>
+        </div>
+
+        <div class="page-head">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Summary of records for the selected reporting period.</p>
+          </div>
+          <div class="page-head-actions">
+            <div class="month-selector">
+              <button type="button" class="icon-btn" id="month-prev" aria-label="Previous month">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m14.5 5-7 7 7 7"></path>
+                </svg>
+              </button>
+              <label class="visually-hidden" for="month-input">Reporting month</label>
+              <input type="month" id="month-input" />
+              <button type="button" class="icon-btn" id="month-next" aria-label="Next month">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m9.5 5 7 7-7 7"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary skeletons shown while the sample records are prepared -->
+        <div class="summary-grid" id="dashboard-skeleton" aria-hidden="true">
+          <div class="skeleton-card">
+            <div class="skeleton-line sk-label"></div>
+            <div class="skeleton-line sk-value"></div>
+            <div class="skeleton-line sk-meta"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-line sk-label"></div>
+            <div class="skeleton-line sk-value"></div>
+            <div class="skeleton-line sk-meta"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-line sk-label"></div>
+            <div class="skeleton-line sk-value"></div>
+            <div class="skeleton-line sk-meta"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-line sk-label"></div>
+            <div class="skeleton-line sk-value"></div>
+            <div class="skeleton-line sk-meta"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-line sk-label"></div>
+            <div class="skeleton-line sk-value"></div>
+            <div class="skeleton-line sk-meta"></div>
+          </div>
+        </div>
+
+        <!-- Empty state (the sample dataset always has records) -->
+        <div class="card" id="dashboard-empty" hidden>
+          <div class="empty-state">
+            <p class="empty-title">No records available</p>
+            <p class="empty-text">Sample records could not be prepared in this browser.</p>
+            <a class="btn btn-primary" href="index.html">Return to Home</a>
+          </div>
+        </div>
+
+        <!-- Summary and charts -->
+        <div id="dashboard-content" hidden>
+          <div class="summary-grid">
+            <article class="stat-card">
+              <p class="stat-label" id="label-income">Total Income</p>
+              <p class="stat-value text-mono" id="value-income">—</p>
+              <p class="stat-meta" id="meta-income"></p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label">Total Expenditure</p>
+              <p class="stat-value text-mono" id="value-expense">—</p>
+              <p class="stat-meta" id="meta-expense"></p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label" id="label-net">Net Savings</p>
+              <p class="stat-value text-mono" id="value-net">—</p>
+              <p class="stat-meta" id="meta-net"></p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label">Current Balance</p>
+              <p class="stat-value text-mono" id="value-balance">—</p>
+              <p class="stat-meta" id="meta-balance"></p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label" id="label-ratio">Savings Rate</p>
+              <div class="ratio-bar">
+                <span class="ratio-value text-mono" id="value-ratio">—</span>
+              </div>
+              <div class="progress" style="margin-top: 10px" aria-hidden="true">
+                <div class="progress-bar" id="ratio-bar-fill" style="width: 0%"></div>
+              </div>
+              <p class="stat-meta" id="meta-ratio"></p>
+            </article>
+          </div>
+
+          <!-- Briefing: formal commentary derived from the sample records -->
+          <section class="card briefing-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Briefing</h2>
+                <p class="card-subtitle">
+                  Formal commentary on the selected month, written from your records
+                </p>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-copy-briefing">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy Briefing
+              </button>
+            </div>
+            <div class="card-body briefing-body" id="briefing-body" aria-live="polite"></div>
+          </section>
+
+          <div class="chart-grid">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Expenditure Analysis</h2>
+                  <p class="card-subtitle" id="expense-view-subtitle">
+                    Distribution of spending in the selected month
+                  </p>
+                </div>
+                <div class="segmented" role="group" aria-label="Chart form">
+                  <button
+                    type="button"
+                    class="segment is-active"
+                    data-view="share"
+                    aria-pressed="true"
+                  >
+                    Share
+                  </button>
+                  <button type="button" class="segment" data-view="ranked" aria-pressed="false">
+                    Ranked
+                  </button>
+                  <button type="button" class="segment" data-view="daily" aria-pressed="false">
+                    Daily
+                  </button>
+                  <button
+                    type="button"
+                    class="segment"
+                    data-view="composition"
+                    aria-pressed="false"
+                  >
+                    Composition
+                  </button>
+                </div>
+              </div>
+              <div class="chart-frame" id="frame-category">
+                <canvas
+                  id="chart-category"
+                  role="img"
+                  aria-label="Doughnut chart showing expenditure by category"
+                ></canvas>
+                <div class="chart-empty">
+                  <strong>No expenditure recorded</strong>
+                  <span>The analysis appears once expenditure is recorded for this period.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Income and Expenditure</h2>
+                  <p class="card-subtitle">Six-month comparison</p>
+                </div>
+              </div>
+              <div class="chart-frame" id="frame-trend">
+                <canvas
+                  id="chart-trend"
+                  role="img"
+                  aria-label="Bar chart comparing income and expenditure over six months"
+                ></canvas>
+                <div class="chart-empty">
+                  <strong>No activity recorded</strong>
+                  <span>The comparison appears once records exist for this period.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card card-wide">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Balance Trend</h2>
+                  <p class="card-subtitle">Cumulative balance at the end of each month</p>
+                </div>
+              </div>
+              <div class="chart-frame" id="frame-balance">
+                <canvas
+                  id="chart-balance"
+                  role="img"
+                  aria-label="Line chart showing the cumulative balance over six months"
+                ></canvas>
+                <div class="chart-empty">
+                  <strong>No balance history</strong>
+                  <span>The trend appears once records exist for this period.</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/briefing.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/demo.js"></script>
+  </body>
+</html>

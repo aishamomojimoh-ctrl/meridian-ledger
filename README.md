@@ -15,7 +15,8 @@ members with the roles Owner, Manager, Staff and Viewer.
 meridian-ledger/
 ├── index.html              Landing page
 ├── auth.html               Sign in, create account, password recovery
-├── dashboard.html          Summary cards, briefing, month selector, three charts
+├── demo.html               Public demonstration dashboard (sample records)
+├── dashboard.html          Summary cards, briefing, expenditure analysis, three charts
 ├── transactions.html       Create / edit / delete records, search, period and filters
 ├── goals.html              Savings goals with progress bars
 ├── reports.html            Twelve-month summary and CSV export
@@ -37,6 +38,7 @@ meridian-ledger/
 │   ├── site.js             Landing page behaviour
 │   ├── auth.js             Authentication page behaviour
 │   ├── dashboard.js        Dashboard module
+│   ├── demo.js             Demonstration dashboard (sample records, no Firebase)
 │   ├── transactions.js     Transactions module
 │   ├── goals.js            Savings goals module
 │   ├── reports.js          Reports module
@@ -88,6 +90,13 @@ switch automatically between light and dark mode.
    running balance, and the outstanding payment position for business accounts. The briefing is
    generated locally by `js/briefing.js` from the account's own records — no external service,
    no key, and nothing leaves the browser.
+10. **Expenditure analysis and demonstration** — the dashboard's expenditure card switches between
+    four forms of the same data: **Share** (doughnut), **Ranked** (horizontal bars), **Daily**
+    (day-by-day line) and **Composition** (six-month stacked bars), each with its own subtitle and
+    accessible description. `demo.html` runs the genuine dashboard against a six-month sample
+    dataset generated locally by `js/demo.js`, so visitors can explore the month selector, chart
+    forms and briefing from the landing page before creating an account — no Firebase, no account,
+    and nothing leaves the browser.
 
 ---
 

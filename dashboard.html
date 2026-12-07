@@ -210,8 +210,34 @@
             <section class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Expenditure by Category</h2>
-                  <p class="card-subtitle">Distribution of spending in the selected month</p>
+                  <h2 class="card-title">Expenditure Analysis</h2>
+                  <p class="card-subtitle" id="expense-view-subtitle">
+                    Distribution of spending in the selected month
+                  </p>
+                </div>
+                <div class="segmented" role="group" aria-label="Chart form">
+                  <button
+                    type="button"
+                    class="segment is-active"
+                    data-view="share"
+                    aria-pressed="true"
+                  >
+                    Share
+                  </button>
+                  <button type="button" class="segment" data-view="ranked" aria-pressed="false">
+                    Ranked
+                  </button>
+                  <button type="button" class="segment" data-view="daily" aria-pressed="false">
+                    Daily
+                  </button>
+                  <button
+                    type="button"
+                    class="segment"
+                    data-view="composition"
+                    aria-pressed="false"
+                  >
+                    Composition
+                  </button>
                 </div>
               </div>
               <div class="chart-frame" id="frame-category">
@@ -222,7 +248,7 @@
                 ></canvas>
                 <div class="chart-empty">
                   <strong>No expenditure recorded</strong>
-                  <span>Category distribution appears once expenditure is recorded.</span>
+                  <span>The analysis appears once expenditure is recorded for this period.</span>
                 </div>
               </div>
             </section>
