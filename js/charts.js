@@ -44,18 +44,9 @@ window.ML = window.ML || {};
             font: { family: "Inter, sans-serif", size: 11, weight: "500" },
           },
         },
-        tooltip: {
-          backgroundColor: cssVar("--surface"),
-          titleColor: cssVar("--text"),
-          bodyColor: cssVar("--text-muted"),
-          borderColor: cssVar("--border"),
-          borderWidth: 1,
-          padding: 10,
-          cornerRadius: 6,
-          displayColors: true,
-          titleFont: { family: "Inter, sans-serif", size: 12, weight: "600" },
-          bodyFont: { family: "Inter, sans-serif", size: 12 },
-        },
+        /* Figures are read from the card's fixed readout line, so the
+           pointer-following tooltip is switched off entirely. */
+        tooltip: { enabled: false },
       },
     };
   }
@@ -110,10 +101,50 @@ window.ML = window.ML || {};
     });
   }
 
+  /** The fixed readout line inside a chart's card, when the card has one. */
+  function readoutLine(canvas) {
+    var card = canvas.closest ? canvas.closest(".card") : null;
+    return card ? card.querySelector(".chart-readout") : null;
+  }
+
   function markEmpty(canvas, isEmpty) {
     var frame = canvas.closest ? canvas.closest(".chart-frame") : null;
-    if (!frame) return;
-    frame.classList.toggle("is-empty", !!isEmpty);
+    if (frame) frame.classList.toggle("is-empty", !!isEmpty);
+    var line = readoutLine(canvas);
+    if (line) line.hidden = !!isEmpty;
+  }
+
+  /**
+   * Bind the card's fixed readout line to a chart. `opts.readoutDefault` is
+   * the resting wording — the chart's headline figure; while the pointer
+   * rests on an element, `opts.readout(elements, chart)` names that
+   * element's value instead. The line never moves; only its wording
+   * changes, so no box follows the pointer across the chart.
+   * @returns {object} option fragment carrying the onHover hook
+   */
+  function readoutOptions(canvas, opts) {
+    var line = readoutLine(canvas);
+    if (!line) return {};
+
+    var rest = opts.readoutDefault || "";
+    var describe = typeof opts.readout === "function" ? opts.readout : null;
+    line.textContent = rest;
+    line.hidden = !rest && !describe;
+    if (!describe) return {};
+
+    /* The canvas survives chart redraws, so replace the previous leave
+       listener rather than stacking one per redraw. */
+    if (line.leaveHandler) canvas.removeEventListener("mouseleave", line.leaveHandler);
+    line.leaveHandler = function () {
+      line.textContent = rest;
+    };
+    canvas.addEventListener("mouseleave", line.leaveHandler);
+
+    return {
+      onHover: function (event, elements, chart) {
+        line.textContent = elements && elements.length ? describe(elements, chart) : rest;
+      },
+    };
   }
 
   /**
@@ -125,6 +156,24 @@ window.ML = window.ML || {};
     var opts = options || {};
     markEmpty(canvas, !values.length);
     if (!values.length) return null;
+
+    var base = commonOptions();
+    base.cutout = "62%";
+    /* The readout speaks only when the pointer is resting on a slice. */
+    base.interaction = { mode: "nearest", intersect: true };
+    base.plugins.legend = {
+      position: "right",
+      labels: {
+        color: cssVar("--text-muted"),
+        boxWidth: 10,
+        boxHeight: 10,
+        usePointStyle: true,
+        pointStyle: "rectRounded",
+        padding: 12,
+        font: { family: "Inter, sans-serif", size: 11, weight: "500" },
+      },
+    };
+    Object.assign(base, readoutOptions(canvas, opts));
 
     var chart = new Chart(canvas, {
       type: "doughnut",
@@ -140,34 +189,7 @@ window.ML = window.ML || {};
           },
         ],
       },
-      options: Object.assign(commonOptions(), {
-        cutout: "62%",
-        plugins: {
-          legend: {
-            position: "right",
-            labels: {
-              color: cssVar("--text-muted"),
-              boxWidth: 10,
-              boxHeight: 10,
-              usePointStyle: true,
-              pointStyle: "rectRounded",
-              padding: 12,
-              font: { family: "Inter, sans-serif", size: 11, weight: "500" },
-            },
-          },
-          tooltip: Object.assign(commonOptions().plugins.tooltip, {
-            callbacks: {
-              label: function (context) {
-                var total = context.dataset.data.reduce(function (a, b) {
-                  return a + b;
-                }, 0);
-                var share = total ? ((context.parsed / total) * 100).toFixed(1) : 0;
-                return " " + opts.formatMoney(context.parsed) + "  (" + share + "%)";
-              },
-            },
-          }),
-        },
-      }),
+      options: base,
     });
     registry.push(chart);
     return chart;
@@ -188,6 +210,10 @@ window.ML = window.ML || {};
     markEmpty(canvas, !hasData);
     if (!hasData) return null;
 
+    var base = commonOptions();
+    base.scales = cartesianScales(opts.formatMoney);
+    Object.assign(base, readoutOptions(canvas, opts));
+
     var chart = new Chart(canvas, {
       type: "bar",
       data: {
@@ -202,18 +228,7 @@ window.ML = window.ML || {};
           };
         }),
       },
-      options: Object.assign(commonOptions(), {
-        scales: cartesianScales(opts.formatMoney),
-        plugins: Object.assign(commonOptions().plugins, {
-          tooltip: Object.assign(commonOptions().plugins.tooltip, {
-            callbacks: {
-              label: function (context) {
-                return " " + context.dataset.label + ": " + opts.formatMoney(context.parsed.y);
-              },
-            },
-          }),
-        }),
-      }),
+      options: base,
     });
     registry.push(chart);
     return chart;
@@ -233,6 +248,11 @@ window.ML = window.ML || {};
     if (!hasData) return null;
 
     var accent = cssVar("--accent");
+    var base = commonOptions();
+    base.scales = cartesianScales(opts.formatMoney);
+    base.plugins.legend = { display: false };
+    Object.assign(base, readoutOptions(canvas, opts));
+
     var chart = new Chart(canvas, {
       type: "line",
       data: {
@@ -252,19 +272,7 @@ window.ML = window.ML || {};
           },
         ],
       },
-      options: Object.assign(commonOptions(), {
-        scales: cartesianScales(opts.formatMoney),
-        plugins: Object.assign(commonOptions().plugins, {
-          legend: { display: false },
-          tooltip: Object.assign(commonOptions().plugins.tooltip, {
-            callbacks: {
-              label: function (context) {
-                return " " + opts.formatMoney(context.parsed.y);
-              },
-            },
-          }),
-        }),
-      }),
+      options: base,
     });
     registry.push(chart);
     return chart;
@@ -284,6 +292,32 @@ window.ML = window.ML || {};
 
     var tick = cssVar("--text-muted");
     var font = { family: "Inter, sans-serif", size: 11 };
+    var base = commonOptions();
+    base.indexAxis = "y";
+    /* The readout speaks only when the pointer is resting on a bar. */
+    base.interaction = { mode: "nearest", intersect: true };
+    base.scales = {
+      x: {
+        beginAtZero: true,
+        grid: { color: cssVar("--border") },
+        ticks: {
+          color: tick,
+          font: font,
+          callback: function (value) {
+            return opts.formatMoney ? opts.formatMoney(value) : value;
+          },
+        },
+        border: { display: false },
+      },
+      y: {
+        grid: { display: false },
+        ticks: { color: tick, font: font },
+        border: { color: cssVar("--border") },
+      },
+    };
+    base.plugins.legend = { display: false };
+    Object.assign(base, readoutOptions(canvas, opts));
+
     var chart = new Chart(canvas, {
       type: "bar",
       data: {
@@ -298,38 +332,7 @@ window.ML = window.ML || {};
           },
         ],
       },
-      options: Object.assign(commonOptions(), {
-        indexAxis: "y",
-        scales: {
-          x: {
-            beginAtZero: true,
-            grid: { color: cssVar("--border") },
-            ticks: {
-              color: tick,
-              font: font,
-              callback: function (value) {
-                return opts.formatMoney ? opts.formatMoney(value) : value;
-              },
-            },
-            border: { display: false },
-          },
-          y: {
-            grid: { display: false },
-            ticks: { color: tick, font: font },
-            border: { color: cssVar("--border") },
-          },
-        },
-        plugins: Object.assign(commonOptions().plugins, {
-          legend: { display: false },
-          tooltip: Object.assign(commonOptions().plugins.tooltip, {
-            callbacks: {
-              label: function (context) {
-                return " " + opts.formatMoney(context.parsed.x);
-              },
-            },
-          }),
-        }),
-      }),
+      options: base,
     });
     registry.push(chart);
     return chart;
@@ -352,6 +355,32 @@ window.ML = window.ML || {};
     if (!hasData) return null;
 
     var colors = palette(series.length);
+    var base = commonOptions();
+    /* The readout names the individual segment under the pointer. */
+    base.interaction = { mode: "nearest", intersect: true };
+    base.scales = {
+      x: {
+        stacked: true,
+        grid: { display: false },
+        ticks: { color: cssVar("--text-muted"), font: { family: "Inter, sans-serif", size: 11 } },
+        border: { color: cssVar("--border") },
+      },
+      y: {
+        stacked: true,
+        beginAtZero: true,
+        grid: { color: cssVar("--border") },
+        ticks: {
+          color: cssVar("--text-muted"),
+          font: { family: "Inter, sans-serif", size: 11 },
+          callback: function (value) {
+            return opts.formatMoney ? opts.formatMoney(value) : value;
+          },
+        },
+        border: { display: false },
+      },
+    };
+    Object.assign(base, readoutOptions(canvas, opts));
+
     var chart = new Chart(canvas, {
       type: "bar",
       data: {
@@ -366,38 +395,7 @@ window.ML = window.ML || {};
           };
         }),
       },
-      options: Object.assign(commonOptions(), {
-        scales: {
-          x: {
-            stacked: true,
-            grid: { display: false },
-            ticks: { color: cssVar("--text-muted"), font: { family: "Inter, sans-serif", size: 11 } },
-            border: { color: cssVar("--border") },
-          },
-          y: {
-            stacked: true,
-            beginAtZero: true,
-            grid: { color: cssVar("--border") },
-            ticks: {
-              color: cssVar("--text-muted"),
-              font: { family: "Inter, sans-serif", size: 11 },
-              callback: function (value) {
-                return opts.formatMoney ? opts.formatMoney(value) : value;
-              },
-            },
-            border: { display: false },
-          },
-        },
-        plugins: Object.assign(commonOptions().plugins, {
-          tooltip: Object.assign(commonOptions().plugins.tooltip, {
-            callbacks: {
-              label: function (context) {
-                return " " + context.dataset.label + ": " + opts.formatMoney(context.parsed.y);
-              },
-            },
-          }),
-        }),
-      }),
+      options: base,
     });
     registry.push(chart);
     return chart;

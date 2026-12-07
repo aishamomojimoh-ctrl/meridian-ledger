@@ -93,10 +93,12 @@ switch automatically between light and dark mode.
 10. **Expenditure analysis and demonstration** — the dashboard's expenditure card switches between
     four forms of the same data: **Share** (doughnut), **Ranked** (horizontal bars), **Daily**
     (day-by-day line) and **Composition** (six-month stacked bars), each with its own subtitle and
-    accessible description. `demo.html` runs the genuine dashboard against a six-month sample
-    dataset generated locally by `js/demo.js`, so visitors can explore the month selector, chart
-    forms and briefing from the landing page before creating an account — no Firebase, no account,
-    and nothing leaves the browser.
+    accessible description. Every chart reports its figures through a fixed readout line beneath the
+    card header: the line rests on the chart's headline figure and names the hovered slice, bar or
+    point in place, rather than a box that follows the pointer. `demo.html` runs the genuine
+    dashboard against a six-month sample dataset generated locally by `js/demo.js`, so visitors can
+    explore the month selector, chart forms and briefing from the landing page before creating an
+    account — no Firebase, no account, and nothing leaves the browser.
 
 ---
 

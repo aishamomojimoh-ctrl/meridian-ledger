@@ -88,6 +88,26 @@ window.ML = window.ML || {};
     }, 0);
   }
 
+  /**
+   * Label and value behind the element the pointer is resting on. Chart.js
+   * hands onHover items shaped as { element, datasetIndex, index }, so the
+   * figures are read back from the chart's own data rather than the element.
+   * @returns {{index: number, label: *, datasetLabel: string, value: number}|null}
+   */
+  function activePoint(elements, chart) {
+    var item = elements && elements[0];
+    if (!item || typeof item.index !== "number") return null;
+    var data = (chart && chart.data) || {};
+    var labels = data.labels || [];
+    var dataset = (data.datasets || [])[item.datasetIndex || 0];
+    return {
+      index: item.index,
+      label: labels[item.index],
+      datasetLabel: dataset ? dataset.label : "",
+      value: dataset && typeof dataset.data[item.index] === "number" ? dataset.data[item.index] : 0,
+    };
+  }
+
   /* ----------------------------------------------------------------------
      Rendering
      ---------------------------------------------------------------------- */
@@ -256,14 +276,31 @@ window.ML = window.ML || {};
        keep the same palette, so switching between them feels continuous. */
     if (view === "share" || view === "ranked") {
       var breakdown = categoryBreakdown(monthRows);
+      var total = breakdown.values.reduce(function (acc, value) {
+        return acc + value;
+      }, 0);
+      var totalLine = "Total expenditure — " + money(total);
+
       if (view === "share") {
         ML.charts.doughnut("chart-category", breakdown.labels, breakdown.values, {
           formatMoney: money,
+          readoutDefault: totalLine,
+          readout: function (elements, chart) {
+            var point = activePoint(elements, chart);
+            if (!point) return totalLine;
+            var share = total ? ((point.value / total) * 100).toFixed(1) : "0.0";
+            return point.label + " — " + money(point.value) + " · " + share + "%";
+          },
         });
       } else {
         ML.charts.hbar("chart-category", breakdown.labels, breakdown.values, {
           formatMoney: money,
           colors: ML.charts.palette(breakdown.values.length || 1),
+          readoutDefault: totalLine,
+          readout: function (elements, chart) {
+            var point = activePoint(elements, chart);
+            return point ? point.label + " — " + money(point.value) : totalLine;
+          },
         });
       }
       return;
@@ -278,24 +315,54 @@ window.ML = window.ML || {};
         var day = Number(String(row.date).slice(8, 10));
         if (day >= 1 && day <= days) daily[day - 1] += row.amount;
       });
+      var monthLine =
+        u.monthLabel(state.month) + " total — " +
+        money(
+          daily.reduce(function (acc, value) {
+            return acc + value;
+          }, 0)
+        );
       ML.charts.line(
         "chart-category",
         daily.map(function (_, index) {
           return String(index + 1);
         }),
         daily,
-        { label: "Expenditure", formatMoney: money }
+        {
+          label: "Expenditure",
+          formatMoney: money,
+          readoutDefault: monthLine,
+          readout: function (elements, chart) {
+            var point = activePoint(elements, chart);
+            return point ? "Day " + point.label + " — " + money(point.value) : monthLine;
+          },
+        }
       );
       return;
     }
 
     var windowKeys = sixMonthWindow();
-    ML.charts.stackedBar(
-      "chart-category",
-      windowKeys.map(shortMonth),
-      compositionSeries(windowKeys),
-      { formatMoney: money }
-    );
+    var compLabels = windowKeys.map(shortMonth);
+    var compSeries = compositionSeries(windowKeys);
+    var compTotal = compSeries.reduce(function (acc, series) {
+      return (
+        acc +
+        series.data.reduce(function (sum, value) {
+          return sum + value;
+        }, 0)
+      );
+    }, 0);
+    var compLine = "Six-month expenditure — " + money(compTotal);
+
+    ML.charts.stackedBar("chart-category", compLabels, compSeries, {
+      formatMoney: money,
+      readoutDefault: compLine,
+      readout: function (elements, chart) {
+        var point = activePoint(elements, chart);
+        if (!point) return compLine;
+        return point.label + " · " + point.datasetLabel + " — " + money(point.value);
+      },
+    });
   }
 
   function renderCharts() {
@@ -317,6 +384,17 @@ window.ML = window.ML || {};
       expenseSeries.push(sum(rows, "expense"));
     });
 
+    var incomeTotal = incomeSeries.reduce(function (acc, value) {
+      return acc + value;
+    }, 0);
+    var expenseTotal = expenseSeries.reduce(function (acc, value) {
+      return acc + value;
+    }, 0);
+    var incomeWord = state.isBusiness ? "revenue" : "income";
+    var trendLine =
+      "Six-month " + incomeWord + " " + money(incomeTotal) +
+      " · expenditure " + money(expenseTotal);
+
     ML.charts.groupedBar(
       "chart-trend",
       labels,
@@ -324,7 +402,22 @@ window.ML = window.ML || {};
         { label: state.isBusiness ? "Revenue" : "Income", data: incomeSeries, color: ML.charts.palette(1)[0] },
         { label: "Expenditure", data: expenseSeries },
       ],
-      { formatMoney: money }
+      {
+        formatMoney: money,
+        readoutDefault: trendLine,
+        readout: function (elements, chart) {
+          var point = activePoint(elements, chart);
+          if (!point) return trendLine;
+          var datasets = chart.data.datasets;
+          var first = datasets[0].data[point.index] || 0;
+          var second = datasets[1].data[point.index] || 0;
+          return (
+            point.label + " — " +
+            datasets[0].label + " " + money(first) + " · " +
+            datasets[1].label + " " + money(second)
+          );
+        },
+      }
     );
 
     /* Cumulative balance at the end of each month in the window. */
@@ -336,9 +429,16 @@ window.ML = window.ML || {};
       );
     });
 
+    var closingLine = "Closing balance — " + money(balanceSeries[balanceSeries.length - 1] || 0);
+
     ML.charts.line("chart-balance", labels, balanceSeries, {
       label: "Balance",
       formatMoney: money,
+      readoutDefault: closingLine,
+      readout: function (elements, chart) {
+        var point = activePoint(elements, chart);
+        return point ? point.label + " — " + money(point.value) : closingLine;
+      },
     });
   }
 

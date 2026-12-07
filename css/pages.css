@@ -545,7 +545,7 @@
 .chart-frame {
   position: relative;
   height: 300px;
-  padding: 16px 20px 20px;
+  padding: 10px 20px 20px;
 }
 
 .chart-frame canvas {
@@ -573,6 +573,22 @@
 
 .chart-frame.is-empty canvas {
   visibility: hidden;
+}
+
+/* Fixed readout — the value notation for every chart. The line holds its
+   place under the card header and changes wording as the pointer rests on
+   a slice, bar or point, instead of a box that follows the pointer. Two
+   lines of room are always reserved so longer figures never shift the
+   chart below. */
+.chart-readout {
+  margin: 0;
+  padding: 8px 20px 0;
+  min-height: calc(8px + 2 * 1.5 * 0.8125rem);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Toolbar above tables */
@@ -948,6 +964,10 @@
   .chart-frame {
     height: 260px;
     padding: 12px 12px 16px;
+  }
+
+  .chart-readout {
+    padding: 8px 12px 0;
   }
 
   .filter-bar .field,
@@ -1357,7 +1377,8 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  .chart-readout {
     color: #111111;
   }
 
