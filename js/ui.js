@@ -180,6 +180,7 @@ window.ML = window.ML || {};
       "</div>";
 
     wireTopbar(host);
+    wireScrollShadow(host);
   }
 
   function wireTopbar(host) {
@@ -224,6 +225,59 @@ window.ML = window.ML || {};
   }
 
   /* ----------------------------------------------------------------------
+     Motion — scroll reveal and header elevation
+     ---------------------------------------------------------------------- */
+
+  /**
+   * Reveal elements marked with [data-reveal] as they enter the viewport.
+   * Without IntersectionObserver every element is revealed immediately.
+   * @param {ParentNode} [root]
+   */
+  function observeReveals(root) {
+    var nodes = u.qsa("[data-reveal]", root || document);
+    if (!nodes.length) return;
+
+    if (typeof IntersectionObserver === "undefined" || u.prefersReducedMotion()) {
+      nodes.forEach(function (node) {
+        node.classList.add("is-revealed");
+      });
+      return;
+    }
+
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
+    );
+
+    nodes.forEach(function (node, index) {
+      /* Stagger siblings so panels arrive in a considered sequence. */
+      if (!node.style.transitionDelay) {
+        node.style.transitionDelay = Math.min(index % 6, 5) * 60 + "ms";
+      }
+      observer.observe(node);
+    });
+  }
+
+  /**
+   * Add a subtle elevation to the header once the page has scrolled.
+   * @param {HTMLElement} header
+   */
+  function wireScrollShadow(header) {
+    if (!header) return;
+    var update = function () {
+      header.classList.toggle("is-scrolled", window.scrollY > 6);
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
+  /* ----------------------------------------------------------------------
      Global actions — theme toggle and sign out
      ---------------------------------------------------------------------- */
 
@@ -236,6 +290,12 @@ window.ML = window.ML || {};
 
       if (action === "toggle-theme") {
         ML.theme.toggle();
+        /* Give the swap a moment of visible feedback on every toggle control. */
+        u.qsa(".theme-toggle").forEach(function (btn) {
+          btn.classList.remove("is-turning");
+          void btn.offsetWidth; /* restart the animation */
+          btn.classList.add("is-turning");
+        });
       } else if (action === "sign-out") {
         target.disabled = true;
         Promise.resolve()
@@ -312,6 +372,34 @@ window.ML = window.ML || {};
   }
 
   /* ----------------------------------------------------------------------
+     Keyboard shortcuts
+     Single-key shortcuts for repeated actions. Keystrokes aimed at text
+     entry, modifier combinations and shortcuts pressed while a dialog is
+     open are ignored so typing is never intercepted.
+     ---------------------------------------------------------------------- */
+
+  /**
+   * @param {Object<string, () => void>} map keys such as "n" or "/" to handlers
+   */
+  function bindShortcuts(map) {
+    document.addEventListener("keydown", function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key.length !== 1) return;
+
+      var active = document.activeElement;
+      var tag = active ? active.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (active && active.isContentEditable) return;
+      if (document.querySelector("dialog[open]")) return;
+
+      var handler = map[event.key];
+      if (!handler) return;
+      event.preventDefault();
+      handler();
+    });
+  }
+
+  /* ----------------------------------------------------------------------
      Authentication guard
      ---------------------------------------------------------------------- */
 
@@ -351,6 +439,9 @@ window.ML = window.ML || {};
     wireGlobalActions: wireGlobalActions,
     requireSession: requireSession,
     confirmAction: confirmAction,
+    bindShortcuts: bindShortcuts,
+    observeReveals: observeReveals,
+    wireScrollShadow: wireScrollShadow,
     initials: initials,
   };
 })(window.ML);

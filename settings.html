@@ -141,6 +141,19 @@
             <div class="card-body">
               <form id="password-form" novalidate>
                 <div class="field">
+                  <label class="label" for="password-username">Account</label>
+                  <input
+                    class="input"
+                    type="text"
+                    id="password-username"
+                    name="username"
+                    readonly
+                    autocomplete="username"
+                  />
+                  <p class="field-hint">The password applies to this account.</p>
+                </div>
+
+                <div class="field">
                   <label class="label" for="new-password">New Password</label>
                   <input
                     class="input"

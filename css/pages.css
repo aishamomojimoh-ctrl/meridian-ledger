@@ -19,6 +19,24 @@
   gap: 20px;
 }
 
+/* Reading progress along the base of the landing header */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+}
+
+.scroll-progress span {
+  display: block;
+  height: 100%;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
 .site-nav {
   display: flex;
   align-items: center;
@@ -523,6 +541,16 @@
 
 .search-field .input {
   padding-left: 34px;
+  padding-right: 40px;
+}
+
+/* "/" key hint inside the search field */
+.search-field .kbd-hint {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .table-meta {
@@ -837,6 +865,15 @@
     max-width: none;
   }
 
+  /* Keyboard hints are meaningless without a keyboard */
+  .kbd-hint {
+    display: none;
+  }
+
+  .search-field .input {
+    padding-right: 12px;
+  }
+
   /* Tables become stacked records on small screens */
   .table-stack thead {
     display: none;
@@ -901,4 +938,225 @@
   .form-actions {
     flex-direction: column-reverse;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Motion — reveal, illustration drawing, row entrances and skeletons
+   -------------------------------------------------------------------------- */
+
+@keyframes ml-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ml-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ml-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ml-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Scroll reveal — staged only once JavaScript is running */
+.has-js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.has-js [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Landing hero entrance */
+.has-js .hero-copy > * {
+  animation: ml-fade-up 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.has-js .hero-copy > *:nth-child(1) {
+  animation-delay: 0.04s;
+}
+.has-js .hero-copy > *:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.has-js .hero-copy > *:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.has-js .hero-copy > *:nth-child(4) {
+  animation-delay: 0.28s;
+}
+.has-js .hero-copy > *:nth-child(5) {
+  animation-delay: 0.36s;
+}
+
+.has-js .hero-art {
+  animation: ml-fade-up 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) 0.16s both;
+}
+
+/* Hero illustration draws itself once, then holds still */
+.has-js .hero-art .art-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: ml-grow 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.has-js .hero-art .art-bars .art-bar:nth-child(1) {
+  animation-delay: 0.42s;
+}
+.has-js .hero-art .art-bars .art-bar:nth-child(2) {
+  animation-delay: 0.48s;
+}
+.has-js .hero-art .art-bars .art-bar:nth-child(3) {
+  animation-delay: 0.54s;
+}
+.has-js .hero-art .art-bars .art-bar:nth-child(4) {
+  animation-delay: 0.6s;
+}
+.has-js .hero-art .art-bars .art-bar:nth-child(5) {
+  animation-delay: 0.66s;
+}
+.has-js .hero-art .art-bars .art-bar:nth-child(6) {
+  animation-delay: 0.72s;
+}
+.has-js .hero-art .art-bars .art-bar:nth-child(7) {
+  animation-delay: 0.78s;
+}
+
+.has-js .hero-art .art-trend {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: ml-draw 0.9s ease 0.75s both;
+}
+
+.has-js .hero-art .art-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ml-ring-in 0.7s ease 0.6s both;
+}
+
+/* Table rows arrive in sequence when a result set changes */
+#tx-body tr {
+  animation: ml-row-in 0.24s ease both;
+}
+
+#tx-body tr:nth-child(1) {
+  animation-delay: 0.02s;
+}
+#tx-body tr:nth-child(2) {
+  animation-delay: 0.05s;
+}
+#tx-body tr:nth-child(3) {
+  animation-delay: 0.08s;
+}
+#tx-body tr:nth-child(4) {
+  animation-delay: 0.11s;
+}
+#tx-body tr:nth-child(5) {
+  animation-delay: 0.14s;
+}
+#tx-body tr:nth-child(6) {
+  animation-delay: 0.17s;
+}
+#tx-body tr:nth-child(7) {
+  animation-delay: 0.2s;
+}
+#tx-body tr:nth-child(8) {
+  animation-delay: 0.23s;
+}
+
+/* Savings goal cards settle into place in sequence when the list changes */
+#goal-list .goal-card {
+  animation: ml-row-in 0.28s ease both;
+}
+
+#goal-list .goal-card:nth-child(1) {
+  animation-delay: 0.03s;
+}
+#goal-list .goal-card:nth-child(2) {
+  animation-delay: 0.07s;
+}
+#goal-list .goal-card:nth-child(3) {
+  animation-delay: 0.11s;
+}
+#goal-list .goal-card:nth-child(4) {
+  animation-delay: 0.15s;
+}
+#goal-list .goal-card:nth-child(5) {
+  animation-delay: 0.19s;
+}
+#goal-list .goal-card:nth-child(6) {
+  animation-delay: 0.23s;
+}
+
+/* Summary skeletons shown while records are being read */
+.skeleton-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.skeleton-line {
+  border-radius: 5px;
+  background-color: var(--surface-sunken);
+  animation: ml-pulse 1.3s ease-in-out infinite alternate;
+}
+
+.skeleton-line + .skeleton-line {
+  margin-top: 12px;
+}
+
+.sk-label {
+  height: 8px;
+  width: 55%;
+}
+
+.sk-value {
+  height: 20px;
+  width: 78%;
+}
+
+.sk-meta {
+  height: 8px;
+  width: 45%;
+}
+
+/* Empty-state illustrations breathe gently */
+.art-pulse {
+  animation: ml-pulse 3.2s ease-in-out infinite;
+}
+
+/* Month selector gains a clear focus state as a unit */
+.month-selector {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.month-selector:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }

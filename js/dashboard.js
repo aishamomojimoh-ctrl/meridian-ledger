@@ -74,6 +74,11 @@ window.ML = window.ML || {};
     if (node) node.textContent = text;
   }
 
+  /** Render a figure with a short eased count so changes read clearly. */
+  function setNumber(id, value, formatter) {
+    u.animateNumber(document.getElementById(id), value, formatter);
+  }
+
   function renderSummary(rows, monthRows) {
     var labels = state.isBusiness ? LABELS.business : LABELS.individual;
 
@@ -87,11 +92,11 @@ window.ML = window.ML || {};
     setText("label-net", labels.net);
     setText("label-ratio", labels.ratio);
 
-    setText("value-income", money(income));
-    setText("value-expense", money(expense));
-    setText("value-net", money(net));
-    setText("value-balance", money(balance));
-    setText("value-ratio", u.formatPercent(ratio));
+    setNumber("value-income", income, money);
+    setNumber("value-expense", expense, money);
+    setNumber("value-net", net, money);
+    setNumber("value-balance", balance, money);
+    setNumber("value-ratio", ratio, u.formatPercent);
 
     setText("meta-income", u.monthLabel(state.month));
     setText("meta-expense", u.monthLabel(state.month));
@@ -201,6 +206,9 @@ window.ML = window.ML || {};
   function render() {
     if (!state.loaded) return;
 
+    var skeleton = document.getElementById("dashboard-skeleton");
+    if (skeleton) skeleton.hidden = true;
+
     var content = document.getElementById("dashboard-content");
     var empty = document.getElementById("dashboard-empty");
     var hasData = state.transactions.length > 0;
@@ -243,6 +251,16 @@ window.ML = window.ML || {};
     state.currency = profile.currency || "NGN";
     state.isBusiness = profile.accountType === "business";
 
+    /* Address the account holder by name, according to the time of day. */
+    var heading = document.querySelector(".page-head h1");
+    if (heading) {
+      var hour = new Date().getHours();
+      var salutation =
+        hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+      var firstName = (profile.name || "").trim().split(/\s+/)[0];
+      heading.textContent = firstName ? salutation + ", " + firstName + "." : salutation + ".";
+    }
+
     var monthInput = document.getElementById("month-input");
     if (monthInput) {
       monthInput.value = state.month;
@@ -272,6 +290,10 @@ window.ML = window.ML || {};
         render();
       })
       .catch(function () {
+        var skeleton = document.getElementById("dashboard-skeleton");
+        if (skeleton) skeleton.hidden = true;
+        var empty = document.getElementById("dashboard-empty");
+        if (empty) empty.hidden = false;
         u.toast("Financial records could not be loaded.", "error");
       });
   };

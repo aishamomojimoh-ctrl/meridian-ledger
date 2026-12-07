@@ -50,6 +50,9 @@ window.ML = window.ML || {};
       var node = document.getElementById(id);
       if (node) node.textContent = text;
     };
+    var setNumber = function (id, value, formatter) {
+      u.animateNumber(document.getElementById(id), value, formatter);
+    };
     var label = state.isBusiness ? "Total Revenue" : "Total Income";
     var netLabel = state.isBusiness ? "Net Profit" : "Net Savings";
     var colIncome = document.getElementById("report-col-income");
@@ -62,10 +65,10 @@ window.ML = window.ML || {};
 
     setText("report-income-label", label);
     setText("report-net-label", netLabel);
-    setText("report-value-income", money(totals.income));
-    setText("report-value-expense", money(totals.expense));
-    setText("report-value-net", money(totals.net));
-    setText("report-value-ratio", u.formatPercent(u.percentage(totals.net, totals.income)));
+    setNumber("report-value-income", totals.income, money);
+    setNumber("report-value-expense", totals.expense, money);
+    setNumber("report-value-net", totals.net, money);
+    setNumber("report-value-ratio", u.percentage(totals.net, totals.income), u.formatPercent);
 
     var netNode = document.getElementById("report-value-net");
     if (netNode) {
@@ -192,6 +195,71 @@ window.ML = window.ML || {};
     u.toast("Monthly summary exported.", "success");
   }
 
+  /**
+   * Build the annual summary as plain text and copy it to the clipboard,
+   * ready to paste into a message or document.
+   */
+  function copySummary() {
+    var yearRows = rowsForYear(state.year);
+    var incomeHeading = state.isBusiness ? "Revenue" : "Income";
+    var netHeading = state.isBusiness ? "Net Profit" : "Net Savings";
+    var rateHeading = state.isBusiness ? "Profit Margin" : "Savings Rate";
+
+    var lines = [
+      "Meridian Ledger — Monthly Summary",
+      state.year + " (" + state.currency + ")",
+      "",
+    ];
+
+    for (var i = 0; i < 12; i++) {
+      var totals = summarise(monthRows(yearRows, i));
+      lines.push(
+        u.monthLabel(state.year + "-" + String(i + 1).padStart(2, "0")) +
+          ": " +
+          incomeHeading +
+          " " +
+          money(totals.income) +
+          ", Expenditure " +
+          money(totals.expense) +
+          ", " +
+          netHeading +
+          " " +
+          money(totals.net) +
+          ", " +
+          rateHeading +
+          " " +
+          u.formatPercent(u.percentage(totals.net, totals.income))
+      );
+    }
+
+    var grand = summarise(yearRows);
+    lines.push(
+      "",
+      "Annual Total: " +
+        incomeHeading +
+        " " +
+        money(grand.income) +
+        ", Expenditure " +
+        money(grand.expense) +
+        ", " +
+        netHeading +
+        " " +
+        money(grand.net) +
+        ", " +
+        rateHeading +
+        " " +
+        u.formatPercent(u.percentage(grand.net, grand.income))
+    );
+
+    u.copyText(lines.join("\n"))
+      .then(function () {
+        u.toast("Summary copied to the clipboard.", "success");
+      })
+      .catch(function () {
+        u.toast("The summary could not be copied in this browser.", "error");
+      });
+  }
+
   function exportTransactions() {
     var yearRows = rowsForYear(state.year);
     var isBusiness = state.isBusiness;
@@ -242,8 +310,10 @@ window.ML = window.ML || {};
 
     var exportSummaryBtn = document.getElementById("btn-export-summary");
     var exportRecordsBtn = document.getElementById("btn-export-transactions");
+    var copySummaryBtn = document.getElementById("btn-copy-summary");
     if (exportSummaryBtn) exportSummaryBtn.addEventListener("click", exportSummary);
     if (exportRecordsBtn) exportRecordsBtn.addEventListener("click", exportTransactions);
+    if (copySummaryBtn) copySummaryBtn.addEventListener("click", copySummary);
 
     ML.store
       .listTransactions()
@@ -252,6 +322,8 @@ window.ML = window.ML || {};
         render();
       })
       .catch(function () {
+        var empty = document.getElementById("reports-empty");
+        if (empty) empty.hidden = false;
         u.toast("Records could not be loaded for reporting.", "error");
       });
   };

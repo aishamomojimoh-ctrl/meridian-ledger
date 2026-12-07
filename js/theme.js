@@ -71,6 +71,10 @@ window.ML = window.ML || {};
     listeners.push(fn);
   }
 
+  /* Mark the document as scripted so CSS can stage reveal animations before
+     content becomes visible. Added first, while the page is still parsing. */
+  document.documentElement.classList.add("has-js");
+
   /* Apply immediately so there is no flash of the wrong theme. */
   preference = readPreference();
   apply();

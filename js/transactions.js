@@ -312,15 +312,29 @@ window.ML = window.ML || {};
 
     ML.ui
       .confirmAction(
-        "This action cannot be undone. The record dated " +
+        "The record dated " +
           u.formatDate(row.date) +
-          " will be removed permanently.",
+          " will be removed. An option to restore it will be offered immediately afterwards.",
         "Delete record"
       )
       .then(function (confirmed) {
         if (!confirmed) return;
         return ML.store.deleteTransaction(id).then(function () {
-          u.toast("Record deleted.", "success");
+          u.toast("Record deleted.", "success", {
+            actionLabel: "Undo",
+            duration: 8000,
+            onAction: function () {
+              ML.store
+                .restoreTransaction(id, row)
+                .then(function () {
+                  u.toast("Record restored.", "success");
+                  return reload();
+                })
+                .catch(function () {
+                  u.toast("The record could not be restored.", "error");
+                });
+            },
+          });
           return reload();
         });
       })
@@ -441,8 +455,10 @@ window.ML = window.ML || {};
     fillCategorySelect(els.category, "expense");
 
     els.form.addEventListener("submit", handleSubmit);
-    els.form.elements.type.addEventListener("change", function () {
-      fillCategorySelect(els.category, els.form.elements.type.value);
+    u.qsa('input[name="type"]', els.form).forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        if (radio.checked) fillCategorySelect(els.category, radio.value);
+      });
     });
 
     if (els.addBtn) {
@@ -473,11 +489,26 @@ window.ML = window.ML || {};
 
     bindFilters();
 
+    /* Keyboard shortcuts: "/" searches, "n" opens a new record. */
+    ML.ui.bindShortcuts({
+      "/": function () {
+        if (els.search && !els.search.disabled) {
+          els.search.focus();
+          els.search.select();
+        }
+      },
+      n: function () {
+        if (state.canEdit && els.addBtn) openModal(null);
+      },
+    });
+
     ML.theme.onChange(function () {
       /* Table rendering is theme-agnostic; nothing to rebuild. */
     });
 
     reload().catch(function () {
+      var emptyState = document.getElementById("transactions-empty");
+      if (emptyState) emptyState.hidden = false;
       u.toast("Records could not be loaded.", "error");
     });
   };

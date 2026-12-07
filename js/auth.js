@@ -287,6 +287,9 @@
       els.configNotice.hidden = false;
     }
 
+    ML.ui.observeReveals();
+    ML.ui.wireScrollShadow(document.querySelector(".site-header"));
+
     /* A signed-in visitor is sent directly to the dashboard. */
     ML.store.waitForSession().then(function (session) {
       if (session.user) window.location.replace("dashboard.html");

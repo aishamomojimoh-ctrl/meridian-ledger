@@ -262,6 +262,18 @@ window.ML = window.ML || {};
     return transactionsRef().doc(id).delete();
   }
 
+  /**
+   * Reinstate a deleted record under its original document id.
+   * Used by the "Undo" action shown after a deletion.
+   * @param {string} id
+   * @param {Object} data the row as captured before deletion
+   */
+  function restoreTransaction(id, data) {
+    var payload = Object.assign({}, data);
+    delete payload.id;
+    return transactionsRef().doc(id).set(payload);
+  }
+
   /* ----------------------------------------------------------------------
      Savings goals
      ---------------------------------------------------------------------- */
@@ -307,6 +319,18 @@ window.ML = window.ML || {};
 
   function deleteGoal(id) {
     return goalsRef().doc(id).delete();
+  }
+
+  /**
+   * Reinstate a deleted savings goal under its original document id,
+   * including its recorded progress. Used by the "Undo" action.
+   * @param {string} id
+   * @param {Object} data the goal as captured before deletion
+   */
+  function restoreGoal(id, data) {
+    var payload = Object.assign({}, data);
+    delete payload.id;
+    return goalsRef().doc(id).set(payload);
   }
 
   /* ----------------------------------------------------------------------
@@ -553,10 +577,12 @@ window.ML = window.ML || {};
     addTransaction: addTransaction,
     updateTransaction: updateTransaction,
     deleteTransaction: deleteTransaction,
+    restoreTransaction: restoreTransaction,
     listGoals: listGoals,
     addGoal: addGoal,
     contributeToGoal: contributeToGoal,
     deleteGoal: deleteGoal,
+    restoreGoal: restoreGoal,
     createBusiness: createBusiness,
     listMembers: listMembers,
     updateMemberRole: updateMemberRole,

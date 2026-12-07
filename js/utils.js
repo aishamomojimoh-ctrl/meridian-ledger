@@ -314,23 +314,99 @@ window.ML = window.ML || {};
 
   /**
    * Display a status message.
+   *
+   * An optional action button (for example "Undo") turns the message into an
+   * interactive confirmation. The message stays on screen while the pointer or
+   * keyboard focus is inside it, so an action is never withdrawn mid-read.
+   *
    * @param {string} message
    * @param {"info"|"success"|"error"} type
+   * @param {{actionLabel?: string, onAction?: () => void, duration?: number}} [options]
+   * @returns {HTMLElement|null}
    */
-  function toast(message, type) {
+  function toast(message, type, options) {
     var region = document.getElementById("toast-region");
-    if (!region) return;
+    if (!region) return null;
+    var opts = options || {};
+    var duration = typeof opts.duration === "number" ? opts.duration : 4200;
+
     var node = document.createElement("div");
     node.className = "toast" + (type === "error" ? " is-error" : type === "success" ? " is-success" : "");
     node.setAttribute("role", type === "error" ? "alert" : "status");
-    node.textContent = message;
-    region.appendChild(node);
-    window.setTimeout(function () {
+
+    var text = document.createElement("span");
+    text.className = "toast-text";
+    text.textContent = message;
+    node.appendChild(text);
+
+    var timer = null; // dismissal timeout
+    var startedAt = 0; // when the current run began
+    var remaining = duration;
+    var dismissed = false;
+
+    function remove() {
+      if (dismissed) return;
+      dismissed = true;
       node.classList.add("is-leaving");
       window.setTimeout(function () {
         if (node.parentNode) node.parentNode.removeChild(node);
       }, 220);
-    }, 4200);
+    }
+
+    function start() {
+      startedAt = Date.now();
+      timer = window.setTimeout(remove, remaining);
+    }
+
+    function pause() {
+      if (timer === null) return;
+      window.clearTimeout(timer);
+      timer = null;
+      remaining = Math.max(0, remaining - (Date.now() - startedAt));
+      node.classList.add("is-paused");
+    }
+
+    function resume() {
+      if (timer !== null || remaining <= 0 || dismissed) return;
+      node.classList.remove("is-paused");
+      start();
+    }
+
+    if (opts.actionLabel && typeof opts.onAction === "function") {
+      var action = document.createElement("button");
+      action.type = "button";
+      action.className = "toast-action";
+      action.textContent = opts.actionLabel;
+      action.addEventListener("click", function () {
+        window.clearTimeout(timer);
+        timer = null;
+        node.classList.remove("is-paused");
+        try {
+          opts.onAction();
+        } finally {
+          remove();
+        }
+      });
+      node.appendChild(action);
+    }
+
+    if (duration > 0) {
+      var bar = document.createElement("span");
+      bar.className = "toast-timer";
+      bar.style.animationDuration = duration + "ms";
+      node.appendChild(bar);
+
+      /* Hovering or focusing keeps the message readable before it leaves. */
+      node.addEventListener("mouseenter", pause);
+      node.addEventListener("mouseleave", resume);
+      node.addEventListener("focusin", pause);
+      node.addEventListener("focusout", resume);
+
+      start();
+    }
+
+    region.appendChild(node);
+    return node;
   }
 
   /** Map Firebase authentication error codes to formal, readable messages. */
@@ -385,6 +461,38 @@ window.ML = window.ML || {};
     }, 1000);
   }
 
+  /**
+   * Copy plain text to the clipboard.
+   * Uses the async clipboard API when available and falls back to a hidden
+   * textarea for browsers or contexts where it is unavailable.
+   * @param {string} text
+   * @returns {Promise<void>}
+   */
+  function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      if (ok) resolve();
+      else reject(new Error("Clipboard unavailable."));
+    });
+  }
+
   /* ----------------------------------------------------------------------
      Misc
      ---------------------------------------------------------------------- */
@@ -399,6 +507,80 @@ window.ML = window.ML || {};
         fn.apply(ctx, args);
       }, wait || 200);
     };
+  }
+
+  /* ----------------------------------------------------------------------
+     Motion helpers
+     ---------------------------------------------------------------------- */
+
+  /** True when the visitor has asked the system to reduce motion. */
+  function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  /**
+   * Animate a numeric value toward a new figure and render it with
+   * `formatter`. Values already on screen are used as the starting point, so
+   * month-to-month changes ease from the previous figure rather than zero.
+   * Falls back to an immediate update when motion is reduced.
+   *
+   * @param {HTMLElement} element
+   * @param {number} target
+   * @param {(value: number) => string} formatter
+   * @param {number} [duration]
+   */
+  function animateNumber(element, target, formatter, duration) {
+    if (!element) return;
+    var to = Number(target) || 0;
+    var stored = Number(element.dataset.numericValue);
+    var from = isNaN(stored) ? 0 : stored;
+    element.dataset.numericValue = String(to);
+
+    if (prefersReducedMotion() || from === to) {
+      element.textContent = formatter(to);
+      return;
+    }
+
+    /* Cancel any animation already running on this element. */
+    if (element._animationFrame) window.cancelAnimationFrame(element._animationFrame);
+    if (element._settleTimer) window.clearTimeout(element._settleTimer);
+
+    var total = duration || 550;
+    var start = window.performance ? window.performance.now() : Date.now();
+    var settled = false;
+    var frameId = null;
+
+    function settle() {
+      settled = true;
+      if (frameId) window.cancelAnimationFrame(frameId);
+      element._animationFrame = null;
+      element._settleTimer = null;
+      element.textContent = formatter(to);
+    }
+
+    function tick(now) {
+      if (settled) return;
+      var progress = Math.min(1, (now - start) / total);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      element.textContent = formatter(from + (to - from) * eased);
+      if (progress < 1) {
+        frameId = window.requestAnimationFrame(tick);
+        element._animationFrame = frameId;
+      } else {
+        settled = true;
+        element._animationFrame = null;
+        element._settleTimer = null;
+      }
+    }
+
+    /* Establish a visible starting point before the first frame. */
+    element.textContent = formatter(from);
+    frameId = window.requestAnimationFrame(tick);
+    element._animationFrame = frameId;
+
+    /* Safety net: if animation frames are throttled or unavailable (for
+       example in a background tab), settle on the final figure anyway. */
+    element._settleTimer = window.setTimeout(settle, total + 120);
   }
 
   function qs(selector, root) {
@@ -437,7 +619,10 @@ window.ML = window.ML || {};
     toast: toast,
     authErrorMessage: authErrorMessage,
     downloadCSV: downloadCSV,
+    copyText: copyText,
     debounce: debounce,
+    prefersReducedMotion: prefersReducedMotion,
+    animateNumber: animateNumber,
     qs: qs,
     qsa: qsa,
   };

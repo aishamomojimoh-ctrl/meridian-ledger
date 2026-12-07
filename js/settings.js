@@ -461,6 +461,12 @@ window.ML = window.ML || {};
 
     els.profileForm.addEventListener("submit", handleProfileSubmit);
     els.passwordForm.addEventListener("submit", handlePasswordSubmit);
+
+    /* Identify the account to password managers. */
+    var usernameField = els.passwordForm.elements.username;
+    if (usernameField) {
+      usernameField.value = session.email || state.profile.email || "";
+    }
     if (els.signOutBtn) els.signOutBtn.addEventListener("click", handleSignOut);
 
     /* Team */

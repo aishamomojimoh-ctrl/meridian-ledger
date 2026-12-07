@@ -112,6 +112,9 @@
           </button>
         </div>
       </div>
+
+      <!-- Reading progress along the base of the header -->
+      <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-fill"></span></div>
     </header>
 
     <main id="main">
@@ -120,7 +123,7 @@
            ================================================================ -->
       <section class="hero">
         <div class="container hero-grid">
-          <div>
+          <div class="hero-copy">
             <span class="eyebrow">Financial record keeping</span>
             <h1>Precise financial records, kept in one place.</h1>
             <p class="hero-lead">
@@ -222,6 +225,7 @@
                 stroke-linecap="round"
                 stroke-dasharray="176 252"
                 transform="rotate(-90 442 100)"
+                class="art-ring"
               ></circle>
               <rect x="384" y="154" width="116" height="8" rx="4" fill="var(--border)"></rect>
 
@@ -236,6 +240,7 @@
                 stroke="var(--border)"
               ></rect>
               <polyline
+                class="art-trend"
                 points="372,250 400,240 428,244 456,226 484,230 512,212"
                 fill="none"
                 stroke="var(--accent)"
@@ -255,14 +260,14 @@
                 fill="var(--surface)"
                 stroke="var(--border)"
               ></rect>
-              <g>
-                <rect x="64" y="344" width="34" height="24" rx="3" fill="var(--chart-4)"></rect>
-                <rect x="124" y="330" width="34" height="38" rx="3" fill="var(--chart-4)"></rect>
-                <rect x="184" y="336" width="34" height="32" rx="3" fill="var(--chart-3)"></rect>
-                <rect x="244" y="318" width="34" height="50" rx="3" fill="var(--chart-3)"></rect>
-                <rect x="304" y="326" width="34" height="42" rx="3" fill="var(--chart-2)"></rect>
-                <rect x="364" y="312" width="34" height="56" rx="3" fill="var(--chart-1)"></rect>
-                <rect x="424" y="304" width="34" height="64" rx="3" fill="var(--accent)"></rect>
+              <g class="art-bars">
+                <rect class="art-bar" x="64" y="344" width="34" height="24" rx="3" fill="var(--chart-4)"></rect>
+                <rect class="art-bar" x="124" y="330" width="34" height="38" rx="3" fill="var(--chart-4)"></rect>
+                <rect class="art-bar" x="184" y="336" width="34" height="32" rx="3" fill="var(--chart-3)"></rect>
+                <rect class="art-bar" x="244" y="318" width="34" height="50" rx="3" fill="var(--chart-3)"></rect>
+                <rect class="art-bar" x="304" y="326" width="34" height="42" rx="3" fill="var(--chart-2)"></rect>
+                <rect class="art-bar" x="364" y="312" width="34" height="56" rx="3" fill="var(--chart-1)"></rect>
+                <rect class="art-bar" x="424" y="304" width="34" height="64" rx="3" fill="var(--accent)"></rect>
                 <line
                   x1="56"
                   y1="368.5"
@@ -282,7 +287,7 @@
            ================================================================ -->
       <section class="section" id="individuals">
         <div class="container feature-grid">
-          <article class="feature-panel">
+          <article class="feature-panel" data-reveal>
             <h2>For Individuals</h2>
             <p>
               Maintain a personal ledger of income and expenditure, understand where funds are
@@ -422,7 +427,7 @@
             </div>
           </article>
 
-          <article class="feature-panel" id="businesses">
+          <article class="feature-panel" id="businesses" data-reveal>
             <h2>For Businesses</h2>
             <p>
               Record revenue and expenditure, calculate net profit and profit margin, and provide
@@ -554,7 +559,7 @@
            ================================================================ -->
       <section class="section-tight" id="capabilities">
         <div class="container">
-          <div class="feature-panel">
+          <div class="feature-panel" data-reveal>
             <h2>Capabilities</h2>
             <div class="feature-grid" style="margin-top: 24px; gap: 24px">
               <ul class="feature-list" style="margin-top: 0">
@@ -639,7 +644,7 @@
            ================================================================ -->
       <section class="cta-band" style="margin-top: 48px">
         <div class="container cta-inner">
-          <div>
+          <div data-reveal>
             <h2>Begin recording today.</h2>
             <p>Create an individual or business account and record your first entry.</p>
           </div>

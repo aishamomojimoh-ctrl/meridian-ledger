@@ -228,13 +228,29 @@ window.ML = window.ML || {};
 
     ML.ui
       .confirmAction(
-        'The savings goal "' + goal.name + '" and its progress will be removed permanently.',
+        'The savings goal "' +
+          goal.name +
+          '" and its progress will be removed. An option to restore it will be offered immediately afterwards.',
         "Delete savings goal"
       )
       .then(function (confirmed) {
         if (!confirmed) return;
         return ML.store.deleteGoal(goalId).then(function () {
-          u.toast("Savings goal deleted.", "success");
+          u.toast("Savings goal deleted.", "success", {
+            actionLabel: "Undo",
+            duration: 8000,
+            onAction: function () {
+              ML.store
+                .restoreGoal(goalId, goal)
+                .then(function () {
+                  u.toast("Savings goal restored.", "success");
+                  return reload();
+                })
+                .catch(function () {
+                  u.toast("The savings goal could not be restored.", "error");
+                });
+            },
+          });
           return reload();
         });
       })
@@ -280,6 +296,13 @@ window.ML = window.ML || {};
     els.goalForm.addEventListener("submit", handleGoalSubmit);
     els.contributeForm.addEventListener("submit", handleContributeSubmit);
 
+    /* Keyboard shortcut: "n" opens a new savings goal. */
+    ML.ui.bindShortcuts({
+      n: function () {
+        if (state.canEdit) openGoalModal();
+      },
+    });
+
     els.list.addEventListener("click", function (event) {
       var contributeBtn = event.target.closest("[data-contribute]");
       var deleteBtn = event.target.closest("[data-delete-goal]");
@@ -288,6 +311,8 @@ window.ML = window.ML || {};
     });
 
     reload().catch(function () {
+      var empty = document.getElementById("goals-empty");
+      if (empty) empty.hidden = false;
       u.toast("Savings goals could not be loaded.", "error");
     });
   };
