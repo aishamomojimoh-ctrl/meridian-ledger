@@ -82,18 +82,16 @@
 
   /** Offer a direct route to the dashboard when a session already exists. */
   function reflectSession(session) {
-    var loginLink = document.getElementById("header-login");
-    var ctaLink = document.getElementById("header-cta");
-    if (session.user) {
-      if (loginLink) {
-        loginLink.textContent = "Dashboard";
-        loginLink.setAttribute("href", "dashboard.html");
-      }
-      if (ctaLink) {
-        ctaLink.textContent = "Open Dashboard";
-        ctaLink.setAttribute("href", "dashboard.html");
-      }
-    }
+    if (!session.user) return;
+    /* Both the header and the collapsed mobile menu carry these actions. */
+    u.qsa(".js-login").forEach(function (link) {
+      link.textContent = "Dashboard";
+      link.setAttribute("href", "dashboard.html");
+    });
+    u.qsa(".js-cta").forEach(function (link) {
+      link.textContent = "Open Dashboard";
+      link.setAttribute("href", "dashboard.html");
+    });
   }
 
   function boot() {

@@ -58,6 +58,19 @@
   text-decoration: none;
 }
 
+/* Account actions duplicated into the menu for small screens
+   (revealed by the 760px media query below) */
+.nav-mobile-action {
+  display: none;
+}
+
+/* Very narrow screens: keep the mark, drop the wordmark */
+@media (max-width: 420px) {
+  .topbar-inner .brand > span {
+    display: none;
+  }
+}
+
 .hero {
   padding-block: 80px 72px;
   background-color: var(--surface);
@@ -813,6 +826,37 @@
   .nav-link {
     padding: 11px 12px;
     font-size: 0.9375rem;
+  }
+
+  /* The header row can no longer hold the account actions at this width;
+     they move into the menu panel instead. */
+  .topbar-inner {
+    gap: 12px;
+  }
+
+  #header-login,
+  #header-cta,
+  .header-back {
+    display: none;
+  }
+
+  .site-nav .nav-mobile-action {
+    display: block;
+  }
+
+  .site-nav .nav-mobile-action-primary {
+    margin-top: 6px;
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    text-align: center;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+  }
+
+  .site-nav .nav-mobile-action-primary:hover {
+    background-color: var(--accent-hover);
+    color: var(--accent-contrast);
+    text-decoration: none;
   }
 
   .topbar-actions {

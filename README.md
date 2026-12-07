@@ -72,6 +72,10 @@ switch automatically between light and dark mode.
 5. **Security** — `firestore.rules` restricts every record to its owner, and business records to
    members of that business with an appropriate role.
 6. **Delivery** — static site, deployable to Firebase Hosting or Netlify with no build step.
+7. **Interaction and motion** — count-up summary figures, scroll reveals, staggered row and card
+   entrances, skeleton loaders, and interactive toasts (deletions offer an **Undo** action with a
+   countdown). Keyboard shortcuts: `/` focuses search, `n` opens a new record or goal. All motion
+   is neutralised automatically under `prefers-reduced-motion`.
 
 ---
 
