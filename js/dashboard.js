@@ -18,6 +18,7 @@ window.ML = window.ML || {};
     currency: "NGN",
     isBusiness: false,
     loaded: false,
+    briefing: null,
   };
 
   var LABELS = {
@@ -203,6 +204,30 @@ window.ML = window.ML || {};
     });
   }
 
+  /**
+   * Write the formal briefing for the selected month into the card.
+   * Paragraphs are built with textContent, so record notes render as plain
+   * text rather than markup.
+   */
+  function renderBriefing() {
+    var body = document.getElementById("briefing-body");
+    if (!body || !ML.briefing) return;
+
+    state.briefing = ML.briefing.generate({
+      allRows: state.transactions,
+      month: state.month,
+      currency: state.currency,
+      isBusiness: state.isBusiness,
+    });
+
+    body.innerHTML = "";
+    state.briefing.paragraphs.forEach(function (text) {
+      var paragraph = document.createElement("p");
+      paragraph.textContent = text;
+      body.appendChild(paragraph);
+    });
+  }
+
   function render() {
     if (!state.loaded) return;
 
@@ -223,6 +248,7 @@ window.ML = window.ML || {};
     var monthRows = state.transactions.filter(inMonth);
     renderSummary(state.transactions, monthRows);
     renderCharts();
+    renderBriefing();
   }
 
   /* ----------------------------------------------------------------------
@@ -277,6 +303,20 @@ window.ML = window.ML || {};
     if (next) next.addEventListener("click", function () {
       shiftMonth(1);
     });
+
+    var copyBriefing = document.getElementById("btn-copy-briefing");
+    if (copyBriefing) {
+      copyBriefing.addEventListener("click", function () {
+        if (!state.briefing) return;
+        u.copyText(state.briefing.plain)
+          .then(function () {
+            u.toast("Briefing copied to the clipboard.", "success");
+          })
+          .catch(function () {
+            u.toast("The briefing could not be copied in this browser.", "error");
+          });
+      });
+    }
 
     ML.theme.onChange(function () {
       render();

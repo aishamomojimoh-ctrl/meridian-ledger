@@ -25,6 +25,7 @@ window.ML = window.ML || {};
       from: "",
       to: "",
       status: "",
+      period: "",
     },
     editingId: null,
     submitting: false,
@@ -369,13 +370,58 @@ window.ML = window.ML || {};
       if (!control) return;
       control.addEventListener("change", function () {
         state.filters[name] = control.value;
+        /* Editing the dates by hand moves the period selector to Custom,
+           or back to All periods once both fields are cleared. */
+        if (name === "from" || name === "to") {
+          var hasDates = !!(state.filters.from || state.filters.to);
+          state.filters.period = hasDates ? "custom" : "";
+          if (els.period) els.period.value = state.filters.period;
+        }
         applyFilters();
       });
     });
 
+    /* Period presets compute a date range and fill the From / To fields;
+       the existing date filtering then applies it. Choosing Custom keeps
+       whatever dates are already in the fields. */
+    if (els.period) {
+      els.period.addEventListener("change", function () {
+        var value = els.period.value;
+        state.filters.period = value;
+
+        var range = null;
+        if (value === "week") range = u.weekRange();
+        else if (value === "month") range = u.monthRange();
+        else if (value === "year") range = u.yearRange();
+
+        if (range) {
+          state.filters.from = range.from;
+          state.filters.to = range.to;
+          if (els.from) els.from.value = range.from;
+          if (els.to) els.to.value = range.to;
+        } else if (value === "") {
+          state.filters.from = "";
+          state.filters.to = "";
+          if (els.from) els.from.value = "";
+          if (els.to) els.to.value = "";
+        }
+
+        applyFilters();
+      });
+    }
+
     els.reset.addEventListener("click", function () {
-      state.filters = { search: "", type: "", category: "", from: "", to: "", status: "" };
+      state.filters = {
+        search: "",
+        type: "",
+        category: "",
+        from: "",
+        to: "",
+        status: "",
+        period: "",
+      };
       els.search.value = "";
+      if (els.period) els.period.value = "";
       Object.keys(controls).forEach(function (name) {
         if (controls[name]) controls[name].value = "";
       });
@@ -404,6 +450,7 @@ window.ML = window.ML || {};
       partyField: document.getElementById("tx-party-field"),
       statusField: document.getElementById("tx-status-field"),
       search: document.getElementById("tx-search"),
+      period: document.getElementById("filter-period"),
       type: document.getElementById("filter-type"),
       categoryFilter: document.getElementById("filter-category"),
       status: document.getElementById("filter-status"),

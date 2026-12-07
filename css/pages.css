@@ -492,6 +492,21 @@
   grid-column: span 2;
 }
 
+/* Briefing — formal commentary card on the dashboard */
+.briefing-card {
+  margin-top: 16px;
+}
+
+.briefing-body p {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.briefing-body p + p {
+  margin-top: 10px;
+}
+
 .chart-frame {
   position: relative;
   height: 300px;

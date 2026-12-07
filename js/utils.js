@@ -164,6 +164,51 @@ window.ML = window.ML || {};
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
   }
 
+  /* ----------------------------------------------------------------------
+     Period ranges — drive the period selector on the Transactions page
+     ---------------------------------------------------------------------- */
+
+  /** Format a Date as a local ISO date string (YYYY-MM-DD). */
+  function isoDate(date) {
+    var m = String(date.getMonth() + 1).padStart(2, "0");
+    var day = String(date.getDate()).padStart(2, "0");
+    return date.getFullYear() + "-" + m + "-" + day;
+  }
+
+  /**
+   * The calendar week containing today, Monday through Sunday.
+   * @returns {{from: string, to: string}}
+   */
+  function weekRange() {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var weekday = start.getDay(); /* 0 = Sunday … 6 = Saturday */
+    var offset = weekday === 0 ? -6 : 1 - weekday; /* weeks begin on Monday */
+    start.setDate(start.getDate() + offset);
+    var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    return { from: isoDate(start), to: isoDate(end) };
+  }
+
+  /**
+   * The calendar month containing today.
+   * @returns {{from: string, to: string}}
+   */
+  function monthRange() {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), 1);
+    var end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { from: isoDate(start), to: isoDate(end) };
+  }
+
+  /**
+   * The calendar year containing today.
+   * @returns {{from: string, to: string}}
+   */
+  function yearRange() {
+    var now = new Date();
+    return { from: now.getFullYear() + "-01-01", to: now.getFullYear() + "-12-31" };
+  }
+
   /** Percentage with one decimal, guarding division by zero. */
   function percentage(numerator, denominator) {
     var n = Number(numerator) || 0;
@@ -604,6 +649,9 @@ window.ML = window.ML || {};
     todayISO: todayISO,
     currentMonthKey: currentMonthKey,
     shiftMonthKey: shiftMonthKey,
+    weekRange: weekRange,
+    monthRange: monthRange,
+    yearRange: yearRange,
     percentage: percentage,
     formatPercent: formatPercent,
     escapeHtml: escapeHtml,

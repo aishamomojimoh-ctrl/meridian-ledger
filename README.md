@@ -15,8 +15,8 @@ members with the roles Owner, Manager, Staff and Viewer.
 meridian-ledger/
 ├── index.html              Landing page
 ├── auth.html               Sign in, create account, password recovery
-├── dashboard.html          Summary cards, month selector, three charts
-├── transactions.html       Create / edit / delete records, search and filters
+├── dashboard.html          Summary cards, briefing, month selector, three charts
+├── transactions.html       Create / edit / delete records, search, period and filters
 ├── goals.html              Savings goals with progress bars
 ├── reports.html            Twelve-month summary and CSV export
 ├── settings.html           Profile, currency, theme, security, team administration
@@ -81,6 +81,13 @@ switch automatically between light and dark mode.
    print as clean paper documents with a branded header, browser autofill stays on the design
    palette, iOS focus zoom is suppressed on forms, and a `theme-color` meta keeps the mobile
    browser chrome in step with the active theme.
+9. **Period filtering and briefing** — the Transactions page offers a period selector (this week,
+   this month, this year, or a custom date range that takes over as soon as the dates are edited
+   by hand), and the dashboard writes a formal **briefing** of the selected month: totals,
+   month-on-month movement, the largest category of spending, the largest single payment, the
+   running balance, and the outstanding payment position for business accounts. The briefing is
+   generated locally by `js/briefing.js` from the account's own records — no external service,
+   no key, and nothing leaves the browser.
 
 ---
 
