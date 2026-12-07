@@ -1204,3 +1204,115 @@
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
+
+/* --------------------------------------------------------------------------
+   Page settle — the application shell eases in once it is ready, giving
+   every page the same calm entrance. Staged automatically by .has-js and
+   collapsed to an instant by the reduced-motion block in base.css.
+   -------------------------------------------------------------------------- */
+
+.has-js .app-main,
+.has-js .auth-shell {
+  animation: ml-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* --------------------------------------------------------------------------
+   Hero pointer drift — the illustration layers respond to a fine pointer by
+   gliding a few pixels, scaled by their data-drift depth. Wired in site.js;
+   desktop pointers only and never under reduced motion.
+   -------------------------------------------------------------------------- */
+
+.hero-art [data-drift] {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   Print — reports and pages come out as clean paper documents: no chrome,
+   black on white, no broken cards or split rows.
+   -------------------------------------------------------------------------- */
+
+.print-head {
+  display: none;
+}
+
+@media print {
+  .site-header,
+  .topbar,
+  .skip-link,
+  .scroll-progress,
+  .toast-region,
+  .page-head-actions,
+  .month-selector,
+  .kbd-hint,
+  .site-footer,
+  .nav-toggle,
+  .btn,
+  dialog {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #111111;
+    font-size: 11pt;
+  }
+
+  .container {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .app-main {
+    padding-block: 0;
+  }
+
+  /* Branded header, visible only on paper */
+  .print-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid #111111;
+    color: #111111;
+    font-size: 10pt;
+  }
+
+  .print-head strong {
+    font-size: 13pt;
+    letter-spacing: -0.01em;
+  }
+
+  .card,
+  .stat-card,
+  .feature-panel,
+  .goal-card {
+    background-color: #ffffff !important;
+    border: 1px solid #cccccc !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .chart-frame,
+  tr {
+    break-inside: avoid;
+  }
+
+  /* Repeat column headings when a long table spans pages */
+  thead {
+    display: table-header-group;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: #111111;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

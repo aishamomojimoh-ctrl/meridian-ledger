@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f6f9" />
     <title>Meridian Ledger — Financial Record Keeping for Individuals and Businesses</title>
     <meta
       name="description"
@@ -160,6 +161,8 @@
                 stroke="var(--border)"
               ></rect>
 
+              <!-- Background cards drift gently with the pointer -->
+              <g data-drift="4">
               <!-- Monthly expenditure bars -->
               <rect
                 x="24"
@@ -230,6 +233,10 @@
                 <ellipse cx="234" cy="345" rx="16" ry="5"></ellipse>
               </g>
 
+              </g>
+
+              <!-- The phone sits nearest the reader and drifts furthest -->
+              <g data-drift="9">
               <!-- Phone -->
               <rect x="250" y="26" width="170" height="368" rx="24" fill="var(--text)"></rect>
               <rect x="308" y="36" width="54" height="7" rx="3.5" fill="var(--surface)"></rect>
@@ -276,6 +283,10 @@
                 text-anchor="middle"
               >Record transaction</text>
 
+              </g>
+
+              <!-- Side cards drift at their own depth -->
+              <g data-drift="6">
               <!-- Expense mix -->
               <rect
                 x="436"
@@ -336,6 +347,7 @@
               <text x="448" y="340" font-size="10" fill="var(--text-faint)">Goal progress</text>
               <rect x="448" y="350" width="86" height="7" rx="3.5" fill="var(--surface-sunken)"></rect>
               <rect x="448" y="350" width="58" height="7" rx="3.5" fill="var(--accent)"></rect>
+              </g>
             </svg>
           </div>
         </div>

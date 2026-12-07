@@ -13,6 +13,7 @@ window.ML = window.ML || {};
   var STORAGE_KEY = "meridian-theme"; // "light" | "dark" | "system"
   var preference = "system";
   var listeners = [];
+  var recastTimer = 0;
 
   function readPreference() {
     try {
@@ -33,10 +34,35 @@ window.ML = window.ML || {};
     return preference === "system" ? systemTheme() : preference;
   }
 
+  /**
+   * Keep the browser chrome (mobile address bar) on the active palette by
+   * refreshing the theme-color meta tag after each switch.
+   */
+  function syncThemeColor() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    var bg = window.getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    if (bg) meta.setAttribute("content", bg);
+  }
+
   function apply() {
     var effective = resolve();
-    document.documentElement.setAttribute("data-theme", effective);
-    document.documentElement.style.colorScheme = effective;
+    var root = document.documentElement;
+    var isSwitch = root.hasAttribute("data-theme");
+
+    /* Recast: give every colour a short window to glide to the new palette.
+       Skipped on the first apply so page load never animates. */
+    if (isSwitch) {
+      window.clearTimeout(recastTimer);
+      root.classList.add("theme-recast");
+      recastTimer = window.setTimeout(function () {
+        root.classList.remove("theme-recast");
+      }, 420);
+    }
+
+    root.setAttribute("data-theme", effective);
+    root.style.colorScheme = effective;
+    syncThemeColor();
     listeners.forEach(function (fn) {
       try {
         fn(effective);

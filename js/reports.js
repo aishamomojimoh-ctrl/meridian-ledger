@@ -153,6 +153,13 @@ window.ML = window.ML || {};
 
   function render() {
     renderTable();
+    syncPrintHeader();
+  }
+
+  /** Mirror the selected year into the header shown when printing. */
+  function syncPrintHeader() {
+    var node = document.getElementById("print-subtitle");
+    if (node) node.textContent = "Monthly Summary — " + state.year;
   }
 
   /* ----------------------------------------------------------------------

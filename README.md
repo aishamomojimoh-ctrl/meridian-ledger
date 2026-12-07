@@ -76,6 +76,11 @@ switch automatically between light and dark mode.
    entrances, skeleton loaders, and interactive toasts (deletions offer an **Undo** action with a
    countdown). Keyboard shortcuts: `/` focuses search, `n` opens a new record or goal. All motion
    is neutralised automatically under `prefers-reduced-motion`.
+8. **Final polish** — the colour theme *recasts* (surfaces, text and illustrations glide to the
+   new palette together), the landing hero artwork drifts subtly with a desktop pointer, reports
+   print as clean paper documents with a branded header, browser autofill stays on the design
+   palette, iOS focus zoom is suppressed on forms, and a `theme-color` meta keeps the mobile
+   browser chrome in step with the active theme.
 
 ---
 

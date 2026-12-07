@@ -94,12 +94,53 @@
     });
   }
 
+  /**
+   * Let the hero illustration respond to the reader's pointer: each layer
+   * glides by a small distance scaled by its data-drift depth, so the
+   * artwork gains a sense of depth without ever moving far. Fine pointers
+   * only, and skipped entirely under reduced motion.
+   */
+  function wireHeroDrift() {
+    var hero = document.querySelector(".hero");
+    var art = document.querySelector(".hero-art");
+    if (!hero || !art) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var layers = Array.prototype.slice.call(art.querySelectorAll("[data-drift]"));
+    if (!layers.length) return;
+
+    var depth = layers.map(function (layer) {
+      return Number(layer.getAttribute("data-drift")) || 0;
+    });
+
+    function place(x, y) {
+      layers.forEach(function (layer, i) {
+        layer.style.transform =
+          "translate(" + (x * depth[i]).toFixed(2) + "px, " + (y * depth[i]).toFixed(2) + "px)";
+      });
+    }
+
+    hero.addEventListener("pointermove", function (event) {
+      var rect = hero.getBoundingClientRect();
+      var x = ((event.clientX - rect.left) / rect.width - 0.5) * 2; /* -1 .. 1 */
+      var y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      place(x, y);
+    });
+
+    /* Settle back to rest when the pointer leaves the hero. */
+    hero.addEventListener("pointerleave", function () {
+      place(0, 0);
+    });
+  }
+
   function boot() {
     ML.store.init();
     ML.ui.wireGlobalActions();
     wireMobileNav();
     wireScrollspy();
     wireScrollProgress();
+    wireHeroDrift();
     ML.ui.observeReveals();
     ML.ui.wireScrollShadow(document.querySelector(".site-header"));
     ML.store.waitForSession().then(reflectSession);

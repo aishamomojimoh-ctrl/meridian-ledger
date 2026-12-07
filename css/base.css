@@ -192,6 +192,12 @@ hr {
   border-radius: 3px;
 }
 
+/* Selected text carries the accent in both themes */
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
 /* --------------------------------------------------------------------------
    Typography
    -------------------------------------------------------------------------- */
@@ -298,6 +304,20 @@ h4 {
 }
 
 /* --------------------------------------------------------------------------
+   Theme recast — when the colour theme changes, every surface, line and
+   illustration glides to the new palette together instead of snapping.
+   theme.js adds .theme-recast to <html> for a short window on each switch.
+   -------------------------------------------------------------------------- */
+
+.theme-recast,
+.theme-recast *,
+.theme-recast *::before,
+.theme-recast *::after {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease,
+    fill 0.35s ease, stroke 0.35s ease, outline-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+
+/* --------------------------------------------------------------------------
    Motion preferences
    -------------------------------------------------------------------------- */
 
@@ -311,6 +331,15 @@ h4 {
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  /* The recast rule is more specific than * above, so it needs its own
+     reduced-motion override to stay instant. */
+  .theme-recast,
+  .theme-recast *,
+  .theme-recast *::before,
+  .theme-recast *::after {
     transition-duration: 0.001ms !important;
   }
 }

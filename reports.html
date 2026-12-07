@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f6f9" />
     <title>Reports — Meridian Ledger</title>
     <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,6 +24,11 @@
 
     <main class="app-main" id="main">
       <div class="container">
+        <!-- Branded header that appears only when the report is printed -->
+        <div class="print-head" aria-hidden="true">
+          <strong>Meridian Ledger</strong>
+          <span id="print-subtitle">Monthly Summary</span>
+        </div>
         <div class="page-head">
           <div>
             <h1>Reports</h1>
